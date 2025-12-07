@@ -79,13 +79,9 @@ export const TracingPDF = memo(function TracingPDF({ config, text }: TracingPDFP
   const titleStartY = infoCenterY - ((titleLines.length - 1) * titleLineGap) / 2
 
   return (
-    <div className="p-4">
-      <div className="text-lg font-medium mb-2">{config.title}</div>
-      <div className="overflow-auto relative">
-        <div className="inline-block bg-white rounded-lg border border-charcoal/10 shadow-2xl">
-          <svg id="preview-svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
-            <rect x={0} y={0} width={width} height={height} fill="#FFFFFF" />
-          <g>
+    <svg id="preview-svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="block">
+      <rect x={0} y={0} width={width} height={height} fill="#FFFFFF" />
+      <g>
             <rect x={0} y={0} width={width} height={headerH} fill="#FFFFFF" />
             {config.logoDataUrl && config.pro && (
               <image href={config.logoDataUrl} x={config.headerLogoAlign === 'left' ? MARGINS.x : width - MARGINS.x - logoSize} y={infoCenterY - logoSize / 2} width={logoSize} height={logoSize} preserveAspectRatio="xMidYMid meet" />
@@ -139,10 +135,7 @@ export const TracingPDF = memo(function TracingPDF({ config, text }: TracingPDFP
                 </text>
               )}
             </g>
-          </svg>
-        </div>
-      </div>
-    </div>
+      </svg>
   )
 })
 

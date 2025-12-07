@@ -28,7 +28,7 @@ async function embedFontsForPdf(pdf: jsPDF, config: WorksheetConfig): Promise<vo
   ])
 }
 
-export async function downloadWorksheet(svgElementId: string, config: WorksheetConfig): Promise<void> {
+export async function downloadWorksheet(svgElementId: string, config: WorksheetConfig, filename: string = 'NameTrace-Worksheet.pdf'): Promise<void> {
   const el = document.getElementById(svgElementId) as SVGSVGElement | null
   if (!el) return
   const width = config.paper.widthPt
@@ -36,5 +36,5 @@ export async function downloadWorksheet(svgElementId: string, config: WorksheetC
   const pdf = new jsPDF({ unit: 'pt', format: [width, height], orientation: 'portrait' })
   await embedFontsForPdf(pdf, config)
   await svg2pdf(el, pdf, { x: 0, y: 0, width, height })
-  pdf.save('NameTrace-Worksheet.pdf')
+  pdf.save(filename.endsWith('.pdf') ? filename : `${filename}.pdf`)
 }
