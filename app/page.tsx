@@ -1,6 +1,6 @@
 "use client"
 import React from 'react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useRef } from 'react'
 import { 
   Lock, User, School, Baby, Pencil, Type, Grid3X3, FileText, 
   Minus, Plus, Check, ChevronDown, Download, Palette, Layout, Settings,
@@ -26,6 +26,8 @@ export default function Page() {
   const [openPricing, setOpenPricing] = useState<boolean>(false)
   const [openLicense, setOpenLicense] = useState<boolean>(false)
   const [openClassAdjust, setOpenClassAdjust] = useState<boolean>(false)
+  const [logoFileName, setLogoFileName] = useState<string>('')
+  const logoInputRef = useRef<HTMLInputElement | null>(null)
 
   const openUpsell = () => setOpenPricing(true)
   const closeUpsell = () => setOpenPricing(false)
@@ -37,8 +39,6 @@ export default function Page() {
     try {
       const rawConfig = localStorage.getItem('worksheet_config')
       const rawText = localStorage.getItem('worksheet_text')
-      const rawTier = localStorage.getItem('worksheet_tier')
-      const rawUserTier = localStorage.getItem('worksheet_userTier')
       if (rawConfig) {
         const parsed = JSON.parse(rawConfig) as Partial<WorksheetConfig & { paper?: { id?: string } }>
         const pid = parsed.paper?.id === 'a4' ? 'a4' : 'letter'
@@ -51,10 +51,23 @@ export default function Page() {
         setConfig(nextConfig)
       }
       if (typeof rawText === 'string' && rawText.length > 0) setText(rawText)
-      if (rawTier === 'PERSONAL' || rawTier === 'TEACHER') setTier(rawTier as Tier)
-      if (rawUserTier === 'TEACHER') setUserTier('TEACHER')
-      else setUserTier('FREE')
     } catch {}
+    ;(async () => {
+      try {
+        const res = await fetch('/api/session', { cache: 'no-store' })
+        const data = await res.json()
+        if (data.active && (data.tier === 'TEACHER' || data.tier === 'PERSONAL')) {
+          setTier(data.tier)
+          setUserTier(data.tier === 'TEACHER' ? 'TEACHER' : 'FREE')
+        } else {
+          setTier('FREE')
+          setUserTier('FREE')
+        }
+      } catch {
+        setTier('FREE')
+        setUserTier('FREE')
+      }
+    })()
   }, [])
 
   useEffect(() => {
@@ -64,10 +77,8 @@ export default function Page() {
       const toStore = { ...rest, paper: { id: config.paper.id } }
       localStorage.setItem('worksheet_config', JSON.stringify(toStore))
       localStorage.setItem('worksheet_text', text)
-      localStorage.setItem('worksheet_tier', tier)
-      localStorage.setItem('worksheet_userTier', userTier)
     } catch {}
-  }, [config, text, tier, userTier, mounted])
+  }, [config, text, mounted])
 
   useEffect(() => {
     setConfig(prev => ({ ...prev, pro: tier !== 'FREE', showHeaderInfo: tier !== 'FREE' }))
@@ -204,7 +215,11 @@ export default function Page() {
                 {/* 3. Typography & Lines */}
                 <details className="group" open>
                    <summary className="flex items-center justify-between cursor-pointer py-2 select-none text-sm font-medium text-charcoal hover:text-emerald transition-colors">
-                      <div className="flex items-center gap-2"><Palette size={16} /> Styling</div>
+                      <div className="flex items-center gap-2">
+                        <Palette size={16} />
+                        <span>Styling</span>
+                        {tier === 'FREE' && <Lock size={12} className="text-amber-500" />}
+                      </div>
                       <ChevronDown size={14} className="group-open:rotate-180 transition-transform duration-200" />
                    </summary>
                    <div className="pt-2 pb-4 space-y-4">
@@ -273,9 +288,16 @@ export default function Page() {
                 <hr className="border-charcoal/5" />
 
                 {/* 4. Pro Settings */}
-                <details className="group">
-                   <summary className="flex items-center justify-between cursor-pointer py-2 select-none text-sm font-medium text-charcoal hover:text-emerald transition-colors">
-                      <div className="flex items-center gap-2"><Settings size={16} /> Advanced / Pro</div>
+                <details className="group" open={tier !== 'FREE'}>
+                   <summary
+                     onClick={(e) => { if (tier === 'FREE') { e.preventDefault(); setOpenPricing(true) } }}
+                     className={`flex items-center justify-between py-2 select-none text-sm font-medium transition-colors ${tier === 'FREE' ? 'text-charcoal/40 cursor-not-allowed' : 'text-charcoal hover:text-emerald cursor-pointer'}`}
+                   >
+                      <div className="flex items-center gap-2">
+                        <Settings size={16} />
+                        <span>Advanced / Pro</span>
+                        {tier === 'FREE' && <Lock size={12} className="text-amber-500" />}
+                      </div>
                       <ChevronDown size={14} className="group-open:rotate-180 transition-transform duration-200" />
                    </summary>
                    <div className="pt-2 pb-4 space-y-4">
@@ -303,35 +325,108 @@ export default function Page() {
                             onClick={() => tier === 'FREE' && setOpenPricing(true)}
                             className="w-full px-3 py-2 text-sm border border-charcoal/20 rounded-lg disabled:bg-gray-50 disabled:cursor-not-allowed"
                          />
-                      </div>
-                      
-                      {/* Logo Upload */}
-                      <div className="space-y-1.5">
-                         <div className="flex items-center justify-between">
-                            <span className="text-xs text-charcoal/60">School Logo</span>
-                            {tier !== 'TEACHER' && <Lock size={12} className="text-amber-500" />}
-                         </div>
-                         <div className="flex gap-2">
-                             <input 
-                                type="file" 
-                                accept="image/*"
-                                disabled={tier !== 'TEACHER'}
-                                onChange={(e) => {
-                                  if (tier !== 'TEACHER') { setOpenPricing(true); return }
-                                  const file = e.target.files?.[0]
-                                  if (!file) return
-                                  const reader = new FileReader()
-                                  reader.onload = () => setConfig({ ...config, logoDataUrl: String(reader.result) })
-                                  reader.readAsDataURL(file)
-                                }}
-                                className="w-full text-xs"
+                         <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
+                           <div className="space-y-1">
+                             <div className="text-xs text-charcoal/60">Title Color</div>
+                             <input
+                               type="color"
+                               disabled={tier === 'FREE'}
+                               value={config.headerTitleColor}
+                               onChange={(e) => setConfig({ ...config, headerTitleColor: e.target.value })}
+                               className="h-9 w-full border border-charcoal/20 rounded"
                              />
-                             {config.logoDataUrl && (
-                                 <button onClick={() => setConfig({...config, logoDataUrl: undefined})} className="text-xs text-red-500">Clear</button>
-                             )}
+                           </div>
+                           <div className="space-y-1">
+                             <div className="flex items-center justify-between text-xs text-charcoal/60">
+                               <span>Title Size</span>
+                               <span className="text-charcoal/70">{Math.round(config.headerTitleScale * 100)}%</span>
+                             </div>
+                             <input
+                               type="range"
+                               disabled={tier === 'FREE'}
+                               min={18}
+                               max={50}
+                               step={2}
+                               value={Math.round(config.headerTitleScale * 100)}
+                               onChange={(e) => setConfig({ ...config, headerTitleScale: Math.max(0.18, Math.min(0.5, Number(e.target.value) / 100)) })}
+                               className="w-full accent-emerald"
+                             />
+                           </div>
+                           <div className="space-y-1">
+                             <div className="text-xs text-charcoal/60">Title Align</div>
+                             <div className="flex bg-gray-200/60 p-1 rounded-lg">
+                               <button
+                                 disabled={tier === 'FREE'}
+                                 onClick={() => setConfig({ ...config, headerTitleAlign: 'left' })}
+                                 className={`flex-1 py-1.5 text-xs font-semibold rounded-md ${config.headerTitleAlign === 'left' ? 'bg-white shadow-sm text-charcoal' : 'text-charcoal/60'}`}
+                               >
+                                 Left
+                               </button>
+                               <button
+                                 disabled={tier === 'FREE'}
+                                 onClick={() => setConfig({ ...config, headerTitleAlign: 'center' })}
+                                 className={`flex-1 py-1.5 text-xs font-semibold rounded-md ${config.headerTitleAlign === 'center' ? 'bg-white shadow-sm text-charcoal' : 'text-charcoal/60'}`}
+                               >
+                                 Center
+                               </button>
+                             </div>
+                           </div>
                          </div>
+                       </div>
+                      
+                   <div className="space-y-1.5">
+                      <div className="flex items-center justify-between">
+                         <span className="text-xs text-charcoal/60">School Logo</span>
+                         {tier !== 'TEACHER' && <Lock size={12} className="text-amber-500" />}
                       </div>
-                   </div>
+                         <div className="flex items-center gap-3">
+                           <button
+                             onClick={() => {
+                               if (tier !== 'TEACHER') { setOpenPricing(true); return }
+                               logoInputRef.current?.click()
+                             }}
+                             className={`px-3 py-2 text-sm rounded-lg border ${tier !== 'TEACHER' ? 'border-charcoal/20 text-charcoal/40 bg-gray-50 cursor-not-allowed' : 'border-charcoal/20 bg-white hover:border-emerald hover:text-emerald'}`}
+                           >
+                             Upload Logo
+                           </button>
+                           <span className="text-xs text-charcoal/60">{logoFileName || 'No file selected'}</span>
+                           {config.logoDataUrl && (
+                             <button onClick={() => { setConfig({ ...config, logoDataUrl: undefined }); setLogoFileName('') }} className="text-xs text-red-600">
+                               Clear
+                             </button>
+                           )}
+                           <input
+                             ref={logoInputRef}
+                             type="file"
+                             accept="image/*"
+                             className="sr-only"
+                             onChange={(e) => {
+                               if (tier !== 'TEACHER') { setOpenPricing(true); return }
+                               const file = e.target.files?.[0]
+                               if (!file) return
+                               setLogoFileName(file.name)
+                               const reader = new FileReader()
+                               reader.onload = () => setConfig({ ...config, logoDataUrl: String(reader.result) })
+                               reader.readAsDataURL(file)
+                             }}
+                           />
+                         </div>
+                         {config.logoDataUrl && (
+                           <div className="mt-2">
+                             <img src={config.logoDataUrl} alt="Logo preview" className="h-10 w-auto rounded border border-charcoal/20 bg-white" />
+                           </div>
+                         )}
+                      </div>
+                      <div className="mt-4 flex items-center justify-between">
+                        <span className="text-sm text-charcoal/80">Header Info (Name / Date / Score)</span>
+                        <button
+                          onClick={() => setConfig({ ...config, showHeaderInfo: !config.showHeaderInfo })}
+                          className={`w-10 h-6 rounded-full relative transition-colors ${config.showHeaderInfo ? 'bg-emerald' : 'bg-gray-300'}`}
+                        >
+                          <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-transform ${config.showHeaderInfo ? 'translate-x-4' : 'translate-x-0'}`} />
+                        </button>
+                      </div>
+                  </div>
                 </details>
 
              </div>
@@ -354,42 +449,52 @@ export default function Page() {
                     <Download size={18} /> Download PDF (Free)
                  </button>
              ) : (
-                 <button 
-                    onClick={async () => {
-                       if (userMode === 'BATCH') {
-                          const rows = nameList.split(/\r?\n/).map(s => s.trim()).filter(Boolean)
-                          if (rows.length === 0) return alert('Please enter at least one name.')
+                <button 
+                   onClick={async () => {
+                      try {
+                        const res = await fetch('/api/session', { cache: 'no-store' })
+                        const data = await res.json()
+                        if (!(data.active && (data.tier === 'TEACHER' || data.tier === 'PERSONAL'))) {
+                          setTier('FREE')
+                          setUserTier('FREE')
+                          alert('License inactive. Please verify your license.')
+                          return
+                        }
+                      } catch {}
+                      if (userMode === 'BATCH') {
+                         const rows = nameList.split(/\r?\n/).map(s => s.trim()).filter(Boolean)
+                         if (rows.length === 0) return alert('Please enter at least one name.')
                           
-                          // We need a better way to handle batch downloads without blocking UI
-                          // For now, we'll iterate with a delay to allow state updates to propagate
-                          // NOTE: This is a bit hacky because React state updates are async. 
-                          // A proper solution requires the export function to take 'text' as an argument instead of reading from DOM or state.
-                          // However, downloadWorksheet reads from DOM ID 'preview-svg'.
-                          // So we must update state -> wait for render -> download.
+                         // We need a better way to handle batch downloads without blocking UI
+                         // For now, we'll iterate with a delay to allow state updates to propagate
+                         // NOTE: This is a bit hacky because React state updates are async. 
+                         // A proper solution requires the export function to take 'text' as an argument instead of reading from DOM or state.
+                         // However, downloadWorksheet reads from DOM ID 'preview-svg'.
+                         // So we must update state -> wait for render -> download.
                           
-                          alert('Starting batch download. Please do not close the window.')
+                         alert('Starting batch download. Please do not close the window.')
                           
-                          for (let i = 0; i < rows.length; i++) {
-                             const name = rows[i]
-                             setText(name)
-                             // Wait for render
-                             await new Promise(resolve => setTimeout(resolve, 500)) 
-                             
-                             const { downloadWorksheet } = await import('../src/lib/export')
-                             // We use a custom filename for each
-                             await downloadWorksheet('preview-svg', { ...config, title: config.title }, `worksheet-${name.replace(/[^a-z0-9]/gi, '_')}`)
-                          }
+                         for (let i = 0; i < rows.length; i++) {
+                            const name = rows[i]
+                            setText(name)
+                            // Wait for render
+                            await new Promise(resolve => setTimeout(resolve, 500)) 
+                            
+                            const { downloadWorksheet } = await import('../src/lib/export')
+                            // We use a custom filename for each
+                            await downloadWorksheet('preview-svg', { ...config, title: config.title }, `worksheet-${name.replace(/[^a-z0-9]/gi, '_')}`)
+                         }
                           
-                          setText(rows[0] || 'Done') // Reset to first or default
-                       } else {
-                          const { downloadWorksheet } = await import('../src/lib/export')
-                          await downloadWorksheet('preview-svg', config)
-                       }
-                    }}
-                    className="w-full py-3 bg-violet-600 text-white rounded-xl font-bold shadow-lg shadow-violet-600/20 hover:bg-violet-700 hover:scale-[1.02] transition-all flex items-center justify-center gap-2"
-                 >
-                    <Download size={18} /> {userMode === 'BATCH' ? 'Download Class Batch' : 'Download PDF (Pro)'}
-                 </button>
+                         setText(rows[0] || 'Done') // Reset to first or default
+                      } else {
+                         const { downloadWorksheet } = await import('../src/lib/export')
+                         await downloadWorksheet('preview-svg', config)
+                      }
+                   }}
+                   className="w-full py-3 bg-violet-600 text-white rounded-xl font-bold shadow-lg shadow-violet-600/20 hover:bg-violet-700 hover:scale-[1.02] transition-all flex items-center justify-center gap-2"
+                >
+                   <Download size={18} /> {userMode === 'BATCH' ? 'Download Class Batch' : 'Download PDF (Pro)'}
+                </button>
              )}
              
              <div className="flex items-center justify-center gap-4 text-xs text-charcoal/40">
@@ -416,22 +521,30 @@ export default function Page() {
           </div>
 
           <div className="flex-1 overflow-auto p-4 md:p-12 flex items-start justify-center pt-4 md:pt-20">
-             <div className="bg-white shadow-2xl shadow-charcoal/10 rounded-sm ring-1 ring-charcoal/5 transition-all duration-300 ease-in-out origin-top" style={{ transform: 'scale(0.95)' }}>
-                <TracingPDF key={previewKey} config={config} text={text} />
-             </div>
+          <div className="w-full max-w-[612px] bg-white shadow-2xl shadow-charcoal/10 rounded-sm ring-1 ring-charcoal/5 transition-all duration-300 ease-in-out">
+            <TracingPDF key={previewKey} config={config} text={text} />
+          </div>
           </div>
        </main>
 
        {/* Modals */}
        {openPricing && <PricingModal onClose={closeUpsell} />}
-       {openLicense && <LicenseModal onClose={() => setOpenLicense(false)} onVerified={(verifiedTier, key) => {
-          if (verifiedTier === 'TEACHER') { setTier('TEACHER'); setUserTier('TEACHER') }
-          else { setTier('PERSONAL'); setUserTier('FREE') }
+       {openLicense && <LicenseModal onClose={() => setOpenLicense(false)} onVerified={async () => {
           try {
-            localStorage.setItem('worksheet_license_key', key)
-            localStorage.setItem('worksheet_tier', verifiedTier)
-          } catch {}
-       }} />}
+            const res = await fetch('/api/session', { cache: 'no-store' })
+            const data = await res.json()
+            if (data.active && (data.tier === 'TEACHER' || data.tier === 'PERSONAL')) {
+              setTier(data.tier)
+              setUserTier(data.tier === 'TEACHER' ? 'TEACHER' : 'FREE')
+            } else {
+              setTier('FREE')
+              setUserTier('FREE')
+            }
+          } catch {
+            setTier('FREE')
+            setUserTier('FREE')
+          }
+        }} />}
        {openClassAdjust && userMode === 'BATCH' && (
          <ClassAdjustments config={config} names={nameList.split(/\r?\n/).map(s => s.trim()).filter(Boolean)} onClose={() => setOpenClassAdjust(false)} />
        )}

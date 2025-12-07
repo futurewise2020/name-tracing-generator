@@ -104,7 +104,6 @@ async function embedFontsForPdfBatch(pdf: jsPDF): Promise<void> {
   await Promise.all([
     embedFont(pdf, FONT_PHYSICS.PRINT.family, `/fonts/${FONT_PHYSICS.PRINT.file}`),
     embedFont(pdf, FONT_PHYSICS.CURSIVE.family, `/fonts/${FONT_PHYSICS.CURSIVE.file}`),
-    embedFont(pdf, 'RoundedTitle', `/fonts/RoundedTitle.ttf`),
   ])
 }
 

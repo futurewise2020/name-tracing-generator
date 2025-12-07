@@ -69,7 +69,7 @@ export const ROW_HEIGHT_PT: Record<GradeLevel, number> = {
 export const THEME: ThemeConfig = {
   blueLine: '#2A6AF0',
   redLine: '#E34234',
-  cream: '#FDFBF7',
+  cream: '#FAF7F2',
   charcoal: '#374151',
   emerald: '#059669',
 }

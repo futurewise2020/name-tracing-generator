@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 import type { Metadata } from 'next'
 import Script from 'next/script'
-import { Nunito } from 'next/font/google'
 import './globals.css'
 import { SiteHeader } from '../src/components/SiteHeader'
 import { SiteFooter } from '../src/components/SiteFooter'
+import { THEME } from '../src/lib/config'
 
 export const metadata: Metadata = {
   title: {
@@ -12,7 +12,25 @@ export const metadata: Metadata = {
     template: '%s · FreeNameTrace',
   },
   description: 'Create free printable name tracing worksheets for preschool and kindergarten. Customizable cursive and print handwriting practice for teachers and parents. Montessori-friendly.',
-  keywords: ['name tracing', 'handwriting worksheets', 'preschool name tracing', 'kindergarten handwriting', 'cursive practice', 'montessori materials', 'free worksheet generator'],
+  keywords: [
+    'name tracing',
+    'handwriting worksheets',
+    'preschool name tracing',
+    'kindergarten handwriting',
+    'cursive practice',
+    'montessori handwriting',
+    'zaner bloser lines',
+    'svg to pdf worksheets',
+    'printable name worksheet',
+    'teacher classroom tools',
+    'tracing sheets printable pdf',
+    'name practice worksheets',
+    'worksheet generator online',
+    'kids handwriting tracing',
+    'pre k writing practice',
+    'kinder tracing letters',
+    'grade 1 handwriting lines'
+  ],
   openGraph: {
     siteName: 'FreeNameTrace',
     title: 'FreeNameTrace — Name Tracing Worksheets',
@@ -27,12 +45,11 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
 }
 
-const nunito = Nunito({ subsets: ['latin'], weight: ['400','600','700'] })
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-US">
-      <body className={`${nunito.className} bg-cream text-charcoal antialiased min-h-screen flex flex-col`}>
+      <body style={{ backgroundColor: THEME.cream }} className={`font-sans text-charcoal antialiased min-h-screen flex flex-col`}>
         <Script src="https://www.googletagmanager.com/gtag/js?id=G-G98TDW03CE" strategy="afterInteractive" />
         <Script id="google-analytics" strategy="afterInteractive">
           {`

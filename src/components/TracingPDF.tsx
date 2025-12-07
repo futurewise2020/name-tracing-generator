@@ -79,7 +79,7 @@ export const TracingPDF = memo(function TracingPDF({ config, text }: TracingPDFP
   const titleStartY = infoCenterY - ((titleLines.length - 1) * titleLineGap) / 2
 
   return (
-    <svg id="preview-svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="block">
+    <svg id="preview-svg" width="100%" height="auto" viewBox={`0 0 ${width} ${height}`} className="block">
       <rect x={0} y={0} width={width} height={height} fill="#FFFFFF" />
       <g>
             <rect x={0} y={0} width={width} height={headerH} fill="#FFFFFF" />

@@ -1,3 +1,4 @@
+"use client"
 import Link from 'next/link'
 import { GUMROAD_IDS } from '../lib/config'
 import { Menu, X } from 'lucide-react'
@@ -20,7 +21,9 @@ export function SiteHeader() {
         {/* Right: Actions */}
         <div className="flex items-center gap-3">
            <div className="hidden md:flex items-center gap-4 mr-2">
-              <Link href="/help" className="text-sm text-charcoal/80 hover:text-charcoal">Help</Link>
+             <Link href="/help" className="text-sm text-charcoal/80 hover:text-charcoal">Help</Link>
+             <Link href="/glossary" className="text-sm text-charcoal/80 hover:text-charcoal">Glossary</Link>
+             <Link href="/templates" className="text-sm text-charcoal/80 hover:text-charcoal">Templates</Link>
            </div>
            
            <a href={personalUrl} target="_blank" rel="noopener noreferrer" className="hidden md:inline-flex px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald/10 text-emerald hover:bg-emerald/20 transition-colors">
@@ -38,8 +41,8 @@ export function SiteHeader() {
       </div>
 
       {/* Mobile/Dropdown Menu */}
-      {menuOpen && (
-        <div className="absolute top-14 right-0 w-64 bg-white border border-charcoal/10 shadow-xl rounded-bl-xl p-2 flex flex-col gap-1 z-50">
+          {menuOpen && (
+            <div className="absolute top-14 right-0 w-64 bg-white border border-charcoal/10 shadow-xl rounded-bl-xl p-2 flex flex-col gap-1 z-50">
           <a href={personalUrl} target="_blank" rel="noopener noreferrer" className="px-4 py-2 text-sm text-charcoal hover:bg-emerald/5 hover:text-emerald rounded-lg flex items-center justify-between">
             <span>Upgrade to Personal</span>
             <span className="font-semibold text-emerald">$5</span>
@@ -50,9 +53,11 @@ export function SiteHeader() {
           </a>
           <div className="h-px bg-charcoal/10 my-1"></div>
           <Link href="/help" className="px-4 py-2 text-sm text-charcoal hover:bg-gray-50 rounded-lg">Help Center</Link>
+          <Link href="/glossary" className="px-4 py-2 text-sm text-charcoal hover:bg-gray-50 rounded-lg">Glossary</Link>
+          <Link href="/templates" className="px-4 py-2 text-sm text-charcoal hover:bg-gray-50 rounded-lg">Templates</Link>
           <Link href="/contact" className="px-4 py-2 text-sm text-charcoal hover:bg-gray-50 rounded-lg">Contact Support</Link>
-        </div>
-      )}
+            </div>
+          )}
     </header>
   )
 }

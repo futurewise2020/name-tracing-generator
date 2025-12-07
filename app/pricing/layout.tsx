@@ -3,7 +3,8 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'Pricing · FreeNameTrace',
-  description: 'Simple pricing for parents and teachers. Upgrade to unlock cursive and class tools.',
+  description: 'Simple pricing for parents and teachers. Free, Personal, and Teacher plans with clean PDFs, cursive, and classroom tools.',
+  keywords: ['pricing', 'name tracing plans', 'personal vs teacher', 'classroom tools', 'clean pdf export']
 }
 
 export default function PricingLayout({ children }: { children: ReactNode }) {
