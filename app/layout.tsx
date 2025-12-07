@@ -10,17 +10,18 @@ export const metadata: Metadata = {
     default: 'FreeNameTrace — Free Name Tracing Worksheet Generator',
     template: '%s · FreeNameTrace',
   },
-  description: 'Create printable name tracing worksheets online. Supports cursive and class tools.',
+  description: 'Create free printable name tracing worksheets for preschool and kindergarten. Customizable cursive and print handwriting practice for teachers and parents. Montessori-friendly.',
+  keywords: ['name tracing', 'handwriting worksheets', 'preschool name tracing', 'kindergarten handwriting', 'cursive practice', 'montessori materials', 'free worksheet generator'],
   openGraph: {
     siteName: 'FreeNameTrace',
     title: 'FreeNameTrace — Name Tracing Worksheets',
-    description: 'Create printable name tracing worksheets online. Supports cursive and class tools.',
+    description: 'Create free printable name tracing worksheets for preschool and kindergarten. Customizable cursive and print handwriting practice for teachers and parents.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'FreeNameTrace — Name Tracing Worksheets',
-    description: 'Create printable name tracing worksheets online. Supports cursive and class tools.',
+    description: 'Create free printable name tracing worksheets for preschool and kindergarten. Customizable cursive and print handwriting practice for teachers and parents.',
   },
   alternates: { canonical: '/' },
 }
@@ -41,7 +42,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           name:'FreeNameTrace',
           applicationCategory:'EducationalApplication',
           operatingSystem:'Web',
-          description:'Create printable name tracing worksheets online. Supports cursive handwriting and classroom batch tools.',
+          description:'Create free printable name tracing worksheets for preschool and kindergarten. Customizable cursive and print handwriting practice for teachers and parents. Montessori-friendly.',
           offers:[
             { '@type':'Offer', name:'Personal', price:'5', priceCurrency:'USD', availability:'https://schema.org/InStock' },
             { '@type':'Offer', name:'Teacher', price:'19', priceCurrency:'USD', availability:'https://schema.org/InStock' }
