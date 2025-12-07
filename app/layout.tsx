@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Metadata } from 'next'
+import Script from 'next/script'
 import { Nunito } from 'next/font/google'
 import './globals.css'
 import { SiteHeader } from '../src/components/SiteHeader'
@@ -32,6 +33,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-US">
       <body className={`${nunito.className} bg-cream text-charcoal antialiased min-h-screen flex flex-col`}>
+        <Script src="https://www.googletagmanager.com/gtag/js?id=G-G98TDW03CE" strategy="afterInteractive" />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+
+            gtag('config', 'G-G98TDW03CE');
+          `}
+        </Script>
         <SiteHeader />
         <div className="flex-1">
           {children}
