@@ -1,0 +1,54 @@
+import type { ReactNode } from 'react'
+import type { Metadata } from 'next'
+import { Nunito } from 'next/font/google'
+import './globals.css'
+import { SiteHeader } from '../src/components/SiteHeader'
+import { SiteFooter } from '../src/components/SiteFooter'
+
+export const metadata: Metadata = {
+  title: {
+    default: 'FreeNameTrace — Free Name Tracing Worksheet Generator',
+    template: '%s · FreeNameTrace',
+  },
+  description: 'Create printable name tracing worksheets online. Supports cursive and class tools.',
+  openGraph: {
+    siteName: 'FreeNameTrace',
+    title: 'FreeNameTrace — Name Tracing Worksheets',
+    description: 'Create printable name tracing worksheets online. Supports cursive and class tools.',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'FreeNameTrace — Name Tracing Worksheets',
+    description: 'Create printable name tracing worksheets online. Supports cursive and class tools.',
+  },
+  alternates: { canonical: '/' },
+}
+
+const nunito = Nunito({ subsets: ['latin'], weight: ['400','600','700'] })
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en-US">
+      <body className={`${nunito.className} bg-cream text-charcoal antialiased min-h-screen flex flex-col`}>
+        <SiteHeader />
+        <div className="flex-1">
+          {children}
+        </div>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({
+          '@context':'https://schema.org',
+          '@type':'SoftwareApplication',
+          name:'FreeNameTrace',
+          applicationCategory:'EducationalApplication',
+          operatingSystem:'Web',
+          description:'Create printable name tracing worksheets online. Supports cursive handwriting and classroom batch tools.',
+          offers:[
+            { '@type':'Offer', name:'Personal', price:'5', priceCurrency:'USD', availability:'https://schema.org/InStock' },
+            { '@type':'Offer', name:'Teacher', price:'19', priceCurrency:'USD', availability:'https://schema.org/InStock' }
+          ]
+        })}} />
+        <SiteFooter />
+      </body>
+    </html>
+  )
+}

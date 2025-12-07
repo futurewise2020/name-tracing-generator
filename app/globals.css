@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html, body {
+  height: 100%;
+}
+
+@font-face {
+  font-family: 'KG_Dots';
+  src: url('/fonts/KGPrimaryDots.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Learning_Curve';
+  src: url('/fonts/LearningCurve.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'RoundedTitle';
+  src: url('/fonts/RoundedTitle.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.card {
+  @apply rounded-lg shadow bg-white/80 backdrop-blur;
+}

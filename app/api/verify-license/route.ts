@@ -1,0 +1,55 @@
+import { NextResponse } from 'next/server'
+import { GUMROAD_IDS } from '../../../src/lib/config'
+
+async function verifyWithGumroad(license_key: string, productRef: string, access_token?: string) {
+  const url = 'https://api.gumroad.com/v2/licenses/verify'
+  const params = new URLSearchParams()
+  params.set('license_key', license_key)
+  if (/^\d+$/.test(productRef)) params.set('product_id', productRef)
+  else params.set('product_permalink', productRef)
+  if (access_token) params.set('access_token', access_token)
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params.toString(),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) return { success: false, raw: data }
+    const valid = Boolean((data as any)?.success)
+    return { success: valid, raw: data }
+  } catch (e) {
+    return { success: false, raw: { message: 'Network error contacting Gumroad' } }
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    const body = await req.json()
+    const license_key = String(body?.license_key || '').trim()
+    if (!license_key) return NextResponse.json({ success: false, tier: 'FREE' }, { status: 400 })
+
+    
+
+    const access_token = process.env.GUMROAD_ACCESS_TOKEN || ''
+
+    // Try Teacher first
+    let lastError: string | undefined
+    if (GUMROAD_IDS.TEACHER) {
+      const t = await verifyWithGumroad(license_key, GUMROAD_IDS.TEACHER, access_token || undefined)
+      if (t.success) return NextResponse.json({ success: true, tier: 'TEACHER' })
+      lastError = (t.raw as any)?.message || lastError
+    }
+
+    // Then Personal
+    if (GUMROAD_IDS.PERSONAL) {
+      const p = await verifyWithGumroad(license_key, GUMROAD_IDS.PERSONAL, access_token || undefined)
+      if (p.success) return NextResponse.json({ success: true, tier: 'PERSONAL' })
+      lastError = (p.raw as any)?.message || lastError
+    }
+
+    return NextResponse.json({ success: false, tier: 'FREE', error: lastError || 'Invalid license key. Please check and try again.' })
+  } catch {
+    return NextResponse.json({ success: false, tier: 'FREE', error: 'Verification failed. Please try again later.' })
+  }
+}
