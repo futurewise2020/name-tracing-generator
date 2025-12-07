@@ -149,6 +149,6 @@ export const LINE_STYLE = {
 }
 
 export const GUMROAD_IDS = {
-  PERSONAL: process.env.GUMROAD_ID_PERSONAL || '',
-  TEACHER: process.env.GUMROAD_ID_TEACHER || '',
+  PERSONAL: process.env.GUMROAD_ID_PERSONAL || process.env.NEXT_PUBLIC_GUMROAD_ID_PERSONAL || 'ydjamu',
+  TEACHER: process.env.GUMROAD_ID_TEACHER || process.env.NEXT_PUBLIC_GUMROAD_ID_TEACHER || 'zqokr',
 }
