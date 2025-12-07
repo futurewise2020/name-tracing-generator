@@ -32,18 +32,28 @@ export async function POST(req: Request) {
     
 
     const access_token = process.env.GUMROAD_ACCESS_TOKEN || ''
+    const teacherId = process.env.GUMROAD_ID_TEACHER || GUMROAD_IDS.TEACHER
+    const personalId = process.env.GUMROAD_ID_PERSONAL || GUMROAD_IDS.PERSONAL
+
+    if (!teacherId && !personalId) {
+      return NextResponse.json({ 
+        success: false, 
+        tier: 'FREE', 
+        error: 'System Error: Product IDs not configured. Please check Vercel Environment Variables.' 
+      })
+    }
 
     // Try Teacher first
     let lastError: string | undefined
-    if (GUMROAD_IDS.TEACHER) {
-      const t = await verifyWithGumroad(license_key, GUMROAD_IDS.TEACHER, access_token || undefined)
+    if (teacherId) {
+      const t = await verifyWithGumroad(license_key, teacherId, access_token || undefined)
       if (t.success) return NextResponse.json({ success: true, tier: 'TEACHER' })
       lastError = (t.raw as any)?.message || lastError
     }
 
     // Then Personal
-    if (GUMROAD_IDS.PERSONAL) {
-      const p = await verifyWithGumroad(license_key, GUMROAD_IDS.PERSONAL, access_token || undefined)
+    if (personalId) {
+      const p = await verifyWithGumroad(license_key, personalId, access_token || undefined)
       if (p.success) return NextResponse.json({ success: true, tier: 'PERSONAL' })
       lastError = (p.raw as any)?.message || lastError
     }
