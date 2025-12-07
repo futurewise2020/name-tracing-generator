@@ -407,10 +407,10 @@ export default function Page() {
 
           <div className="pt-2">
             {tier === 'FREE' && (
-              <button className="w-full px-4 py-2 rounded-lg text-sm bg-emerald text-white" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Download PDF (Watermarked)</button>
+              <button className="w-full px-4 py-2 rounded-lg text-sm bg-emerald text-white hover:bg-emerald/90 transition-colors" onClick={() => import('../src/lib/export').then(m => m.downloadWorksheet('preview-svg', config))}>Download PDF (Watermarked)</button>
             )}
             {tier === 'PERSONAL' && (
-              <button className="w-full px-4 py-2 rounded-lg text-sm bg-emerald text-white" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Download PDF (Clean)</button>
+              <button className="w-full px-4 py-2 rounded-lg text-sm bg-emerald text-white hover:bg-emerald/90 transition-colors" onClick={() => import('../src/lib/export').then(m => m.downloadWorksheet('preview-svg', config))}>Download PDF (Clean)</button>
             )}
             {tier === 'TEACHER' && (
               <button className="w-full px-4 py-2 rounded-lg text-sm bg-violet-600 text-white" onClick={() => {
