@@ -25,7 +25,6 @@ async function embedFontsForPdf(pdf: jsPDF, config: WorksheetConfig): Promise<vo
   await Promise.all([
     embedFont(pdf, FONT_PHYSICS.PRINT.family, `/fonts/${FONT_PHYSICS.PRINT.file}`),
     embedFont(pdf, FONT_PHYSICS.CURSIVE.family, `/fonts/${FONT_PHYSICS.CURSIVE.file}`),
-    embedFont(pdf, 'RoundedTitle', `/fonts/RoundedTitle.ttf`),
   ])
 }
 
