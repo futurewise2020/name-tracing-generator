@@ -45,10 +45,13 @@ export async function POST(req: Request) {
 
     // Try Teacher first
     let lastError: string | undefined
+    let debugData: any = {}
+
     if (teacherId) {
       const t = await verifyWithGumroad(license_key, teacherId, access_token || undefined)
       if (t.success) return NextResponse.json({ success: true, tier: 'TEACHER' })
-      lastError = (t.raw as any)?.message || lastError
+      lastError = (t.raw as any)?.message
+      debugData.teacher = { id: teacherId, response: t.raw }
     }
 
     // Then Personal
@@ -56,9 +59,15 @@ export async function POST(req: Request) {
       const p = await verifyWithGumroad(license_key, personalId, access_token || undefined)
       if (p.success) return NextResponse.json({ success: true, tier: 'PERSONAL' })
       lastError = (p.raw as any)?.message || lastError
+      debugData.personal = { id: personalId, response: p.raw }
     }
 
-    return NextResponse.json({ success: false, tier: 'FREE', error: lastError || 'Invalid license key. Please check and try again.' })
+    const errorMsg = lastError || 'Invalid license key.'
+    return NextResponse.json({ 
+      success: false, 
+      tier: 'FREE', 
+      error: `${errorMsg} (Debug: ${JSON.stringify(debugData)})`
+    })
   } catch {
     return NextResponse.json({ success: false, tier: 'FREE', error: 'Verification failed. Please try again later.' })
   }
