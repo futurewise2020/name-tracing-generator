@@ -31,7 +31,7 @@ export async function verifyLicenseToken(token: string): Promise<{ success: bool
     const sig = base64urlToUint8(parts[2])
     const data = te.encode(parts[0] + '.' + parts[1])
     const key = await crypto.subtle.importKey('spki', pemToSpki(LICENSE_PUBLIC_KEY_PEM), { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify'])
-    const ok = await crypto.subtle.verify({ name: 'RSASSA-PKCS1-v1_5' }, key, sig, data)
+    const ok = await crypto.subtle.verify({ name: 'RSASSA-PKCS1-v1_5' }, key, sig as unknown as BufferSource, data as unknown as BufferSource)
     if (!ok) return { success: false, tier: 'FREE', error: 'Invalid token signature' }
     if (!payload || (payload.tier !== 'PERSONAL' && payload.tier !== 'TEACHER')) return { success: false, tier: 'FREE', error: 'Invalid token payload' }
     const now = Math.floor(Date.now() / 1000)
