@@ -16,7 +16,7 @@ async function verifyWithGumroad(license_key: string, productRef: string, access
     'Accept-Encoding': 'identity',
     'User-Agent': 'FreeNameTrace/1.0 (+https://freenametrace.com)'
   }
-  const attempts = [20000, 12000]
+  const attempts = [35000, 20000]
   for (let i = 0; i < attempts.length; i++) {
     try {
       const ac = new AbortController()
@@ -32,9 +32,10 @@ async function verifyWithGumroad(license_key: string, productRef: string, access
       const valid = Boolean((data as any)?.success)
       return { success: valid, raw: data }
     } catch (e: any) {
-      const msg = typeof e?.message === 'string' ? e.message : 'Network error contacting Gumroad'
+      const msgRaw = typeof e?.message === 'string' ? e.message : 'Network error contacting Gumroad'
+      const msg = /aborted/i.test(msgRaw) ? 'Network timeout contacting Gumroad' : msgRaw
       if (i === attempts.length - 1) return { success: false, raw: { message: msg } }
-      await new Promise(r => setTimeout(r, 500 * (i + 1)))
+      await new Promise(r => setTimeout(r, 600 * (i + 1)))
     }
   }
   return { success: false, raw: { message: 'Unknown network error' } }
