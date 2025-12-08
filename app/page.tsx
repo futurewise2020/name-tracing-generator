@@ -10,7 +10,7 @@ import { TracingPDF } from '../src/components/TracingPDF'
 import { ClassAdjustments } from '../src/components/ClassAdjustments'
 import { PricingModal } from '../src/components/PricingModal'
 import { LicenseModal } from '../src/components/LicenseModal'
-import { DEFAULT_CONFIG, WorksheetConfig, PAPER_SIZES, WORD_SPACING_PT_SPEC, ALL_FREE } from '../src/lib/config'
+import { DEFAULT_CONFIG, WorksheetConfig, PAPER_SIZES, WORD_SPACING_PT_SPEC, ALL_FREE, DONATE_URL } from '../src/lib/config'
 
 type UserMode = 'SINGLE' | 'BATCH'
 type Tier = 'FREE' | 'PERSONAL' | 'TEACHER'
@@ -509,7 +509,7 @@ export default function Page() {
        {/* Right Main Area - Preview */}
        <main className="flex-1 bg-[#F0F2F5] relative overflow-hidden flex flex-col order-1 md:order-2 h-[50vh] md:h-screen">
           {/* Top Bar (Desktop) */}
-          <div className="hidden md:flex items-center justify-between px-6 py-3 bg-white/50 backdrop-blur border-b border-charcoal/5 absolute top-0 left-0 right-0 z-10">
+         <div className="hidden md:flex items-center justify-between px-6 py-3 bg-white/50 backdrop-blur border-b border-charcoal/5 absolute top-0 left-0 right-0 z-10">
              <div className="text-xs text-charcoal/50 font-medium">Preview Mode • {config.paper.id === 'letter' ? 'US Letter' : 'A4'}</div>
              <div className="flex items-center gap-2">
                 <button onClick={() => setConfig({...config, paper: PAPER_SIZES.letter})} className={`p-1.5 rounded hover:bg-white/80 transition-all ${config.paper.id === 'letter' ? 'text-charcoal ring-1 ring-charcoal/10 bg-white' : 'text-charcoal/40'}`} title="US Letter">
@@ -520,6 +520,15 @@ export default function Page() {
                 </button>
              </div>
           </div>
+
+          {ALL_FREE && (
+            <div className="px-4 md:px-6 py-2 bg-emerald/10 text-emerald border-b border-emerald/20 flex items-center justify-between z-10">
+              <div className="text-xs md:text-sm font-semibold">Limited‑Time Free Access — All Pro tools are unlocked</div>
+              {DONATE_URL && (
+                <a href={DONATE_URL} target="_blank" rel="noopener noreferrer" className="ml-3 px-3 py-1 text-xs md:text-sm rounded-lg border border-emerald text-emerald hover:bg-emerald/10">Donate</a>
+              )}
+            </div>
+          )}
 
           <div className="flex-1 overflow-auto p-4 md:p-12 flex items-start justify-center pt-4 md:pt-20">
           <div className="w-full max-w-[612px] bg-white shadow-2xl shadow-charcoal/10 rounded-sm ring-1 ring-charcoal/5 transition-all duration-300 ease-in-out">

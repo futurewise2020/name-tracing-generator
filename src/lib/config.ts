@@ -156,3 +156,4 @@ export const GUMROAD_IDS = {
 }
 export const GUMROAD_PERMALINK = process.env.NEXT_PUBLIC_GUMROAD_PERMALINK || ''
 export const LICENSE_PUBLIC_KEY_PEM = process.env.NEXT_PUBLIC_LICENSE_PUBKEY_PEM || ''
+export const DONATE_URL = process.env.NEXT_PUBLIC_DONATE_URL || ''

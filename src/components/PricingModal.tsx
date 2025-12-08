@@ -7,26 +7,24 @@ export interface PricingModalProps {
 }
 
 export function PricingModal({ onClose }: PricingModalProps) {
-  const purchaseUrl = GUMROAD_PERMALINK ? `https://gumroad.com/l/${GUMROAD_PERMALINK}` : ''
-  const personalUrl = purchaseUrl
-  const teacherUrl = purchaseUrl
+  const purchaseUrl = ''
+  const personalUrl = ''
+  const teacherUrl = ''
   return (
     <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center p-4 z-50">
       <div className="w-full max-w-2xl rounded-2xl border border-charcoal/10 bg-white shadow-2xl p-6">
         <div className="flex items-center justify-between mb-2">
-          <div className="text-lg font-semibold text-charcoal">Choose Your Plan</div>
+          <div className="text-lg font-semibold text-charcoal">All Features Are Free</div>
           <div className="flex items-center gap-3">
-            <a href="/compare-plans" className="text-xs text-charcoal/60 hover:text-emerald">Compare plans</a>
             <button onClick={onClose} className="p-2 rounded hover:bg-gray-100 text-charcoal/70"><X size={18} /></button>
           </div>
         </div>
-        <div className="text-xs text-charcoal/60">Upgrade to unlock cursive font, clean PDFs, custom headers, class batch export and more.</div>
-        <div className="mt-2 text-xs text-charcoal/60">Payment completes on Gumroad. We will automatically email your Pro Token to unlock features.</div>
+        <div className="text-xs text-charcoal/60">You now have access to all Pro tools. No upgrade required.</div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
           <div className="rounded-xl border border-charcoal/10 p-4">
             <div className="flex items-center justify-between">
               <div className="text-sm font-medium">Personal</div>
-              <div className="text-emerald text-xl font-semibold">$5</div>
+              <div className="text-emerald text-xl font-semibold">$0</div>
             </div>
             <div className="mt-3 space-y-2">
               {PLAN_FEATURES.map(f => (
@@ -36,16 +34,12 @@ export function PricingModal({ onClose }: PricingModalProps) {
                 </div>
               ))}
             </div>
-            {personalUrl ? (
-              <a href={personalUrl} target="_blank" rel="noopener noreferrer" className="mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald text-white font-semibold"><CreditCard size={16} /> Upgrade</a>
-            ) : (
-              <button className="mt-4 w-full px-4 py-2 rounded-xl bg-emerald/60 text-white" disabled>Unavailable</button>
-            )}
+            <a href="/" className="mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-emerald text-emerald font-semibold">Start Using</a>
           </div>
           <div className="rounded-xl border border-charcoal/10 p-4">
             <div className="flex items-center justify-between">
               <div className="text-sm font-medium">Teacher</div>
-              <div className="text-violet-600 text-xl font-semibold">$19</div>
+              <div className="text-violet-600 text-xl font-semibold">$0</div>
             </div>
             <div className="mt-3 space-y-2">
               {PLAN_FEATURES.map(f => (
@@ -55,14 +49,10 @@ export function PricingModal({ onClose }: PricingModalProps) {
                 </div>
               ))}
             </div>
-            {teacherUrl ? (
-              <a href={teacherUrl} target="_blank" rel="noopener noreferrer" className="mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-violet-600 text-white font-semibold"><CreditCard size={16} /> Upgrade</a>
-            ) : (
-              <button className="mt-4 w-full px-4 py-2 rounded-xl bg-violet-600/60 text-white" disabled>Unavailable</button>
-            )}
+            <a href="/" className="mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-violet-600 text-violet-700 font-semibold">Start Using</a>
           </div>
         </div>
-        <div className="mt-3 text-xs text-charcoal/60">After purchase, click "Enter License" and paste your Gumroad license key to unlock.</div>
+        <div className="mt-3 text-xs text-charcoal/60">Enjoy full access: cursive fonts, clean PDFs, custom headers, class batch export, and more.</div>
       </div>
     </div>
   )
