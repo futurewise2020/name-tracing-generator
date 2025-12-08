@@ -10,7 +10,7 @@ import { TracingPDF } from '../src/components/TracingPDF'
 import { ClassAdjustments } from '../src/components/ClassAdjustments'
 import { PricingModal } from '../src/components/PricingModal'
 import { LicenseModal } from '../src/components/LicenseModal'
-import { DEFAULT_CONFIG, WorksheetConfig, PAPER_SIZES, WORD_SPACING_PT_SPEC } from '../src/lib/config'
+import { DEFAULT_CONFIG, WorksheetConfig, PAPER_SIZES, WORD_SPACING_PT_SPEC, ALL_FREE } from '../src/lib/config'
 
 type UserMode = 'SINGLE' | 'BATCH'
 type Tier = 'FREE' | 'PERSONAL' | 'TEACHER'
@@ -21,8 +21,8 @@ export default function Page() {
   const [mounted, setMounted] = useState<boolean>(false)
   const [userMode, setUserMode] = useState<UserMode>('SINGLE')
   const [nameList, setNameList] = useState<string>('')
-  const [tier, setTier] = useState<Tier>('FREE')
-  const [userTier, setUserTier] = useState<'FREE'|'TEACHER'>('FREE')
+  const [tier, setTier] = useState<Tier>(ALL_FREE ? 'TEACHER' : 'FREE')
+  const [userTier, setUserTier] = useState<'FREE'|'TEACHER'>(ALL_FREE ? 'TEACHER' : 'FREE')
   const [openPricing, setOpenPricing] = useState<boolean>(false)
   const [openLicense, setOpenLicense] = useState<boolean>(false)
   const [openClassAdjust, setOpenClassAdjust] = useState<boolean>(false)
@@ -53,16 +53,21 @@ export default function Page() {
       if (typeof rawText === 'string' && rawText.length > 0) setText(rawText)
     } catch {}
 
-    try {
-      const savedLicense = localStorage.getItem('nametrack_license')
-      if (savedLicense) {
-        const parsed = JSON.parse(savedLicense)
-        if (parsed.tier === 'TEACHER' || parsed.tier === 'PERSONAL') {
-          setTier(parsed.tier)
-          setUserTier(parsed.tier === 'TEACHER' ? 'TEACHER' : 'FREE')
+    if (!ALL_FREE) {
+      try {
+        const savedLicense = localStorage.getItem('nametrack_license')
+        if (savedLicense) {
+          const parsed = JSON.parse(savedLicense)
+          if (parsed.tier === 'TEACHER' || parsed.tier === 'PERSONAL') {
+            setTier(parsed.tier)
+            setUserTier(parsed.tier === 'TEACHER' ? 'TEACHER' : 'FREE')
+          }
         }
-      }
-    } catch {}
+      } catch {}
+    } else {
+      setTier('TEACHER')
+      setUserTier('TEACHER')
+    }
   }, [])
 
   useEffect(() => {
@@ -101,10 +106,10 @@ export default function Page() {
                         {tier === 'TEACHER' ? 'TEACHER PRO' : tier === 'PERSONAL' ? 'PERSONAL PRO' : 'FREE PLAN'}
                       </span>
                    </div>
-                   {tier === 'FREE' && (
-                      <button onClick={() => setOpenPricing(true)} className="text-xs font-semibold text-emerald hover:underline flex items-center gap-1">
-                        <CreditCard size={12} /> Upgrade to Pro
-                      </button>
+                   {!ALL_FREE && tier === 'FREE' && (
+                     <button onClick={() => setOpenPricing(true)} className="text-xs font-semibold text-emerald hover:underline flex items-center gap-1">
+                       <CreditCard size={12} /> Upgrade to Pro
+                     </button>
                    )}
                 </div>
                 
@@ -117,7 +122,7 @@ export default function Page() {
                       Single Student
                    </button>
                    <button 
-                      onClick={() => userTier === 'TEACHER' ? setUserMode('BATCH') : setOpenPricing(true)}
+                      onClick={() => userTier === 'TEACHER' ? setUserMode('BATCH') : (!ALL_FREE && setOpenPricing(true))}
                       className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center justify-center gap-1 ${userMode === 'BATCH' ? 'bg-white shadow-sm text-charcoal' : 'text-charcoal/60 hover:text-charcoal'}`}
                    >
                       Class Mode {userTier !== 'TEACHER' && <Lock size={10} />}
@@ -230,7 +235,7 @@ export default function Page() {
                             </button>
                             <button 
                                onClick={() => {
-                                  if (userTier === 'FREE' && tier === 'FREE') setOpenPricing(true)
+                                  if (!ALL_FREE && userTier === 'FREE' && tier === 'FREE') setOpenPricing(true)
                                   else setConfig({ ...config, fontStyle: 'cursive' })
                                }}
                                className={`px-3 py-2 text-sm border rounded-lg flex items-center justify-center gap-2 ${config.fontStyle === 'cursive' ? 'border-emerald bg-emerald/5 text-emerald font-medium' : 'border-charcoal/10'}`}
@@ -283,10 +288,10 @@ export default function Page() {
                 <hr className="border-charcoal/5" />
 
                 {/* 4. Pro Settings */}
-                <details className="group" open={tier !== 'FREE'}>
+                <details className="group" open={ALL_FREE || tier !== 'FREE'}>
                    <summary
-                     onClick={(e) => { if (tier === 'FREE') { e.preventDefault(); setOpenPricing(true) } }}
-                     className={`flex items-center justify-between py-2 select-none text-sm font-medium transition-colors ${tier === 'FREE' ? 'text-charcoal/40 cursor-not-allowed' : 'text-charcoal hover:text-emerald cursor-pointer'}`}
+                     onClick={(e) => { if (!ALL_FREE && tier === 'FREE') { e.preventDefault(); setOpenPricing(true) } }}
+                     className={`flex items-center justify-between py-2 select-none text-sm font-medium transition-colors ${(ALL_FREE || tier !== 'FREE') ? 'text-charcoal hover:text-emerald cursor-pointer' : 'text-charcoal/40 cursor-not-allowed'}`}
                    >
                       <div className="flex items-center gap-2">
                         <Settings size={16} />
@@ -314,10 +319,10 @@ export default function Page() {
                             {tier === 'FREE' && <Lock size={12} className="text-amber-500" />}
                          </div>
                          <input 
-                            disabled={tier === 'FREE'}
+                            disabled={!ALL_FREE && tier === 'FREE'}
                             value={config.title}
                             onChange={(e) => setConfig({ ...config, title: e.target.value })}
-                            onClick={() => tier === 'FREE' && setOpenPricing(true)}
+                            onClick={() => !ALL_FREE && tier === 'FREE' && setOpenPricing(true)}
                             className="w-full px-3 py-2 text-sm border border-charcoal/20 rounded-lg disabled:bg-gray-50 disabled:cursor-not-allowed"
                          />
                          <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -325,7 +330,7 @@ export default function Page() {
                              <div className="text-xs text-charcoal/60">Title Color</div>
                              <input
                                type="color"
-                               disabled={tier === 'FREE'}
+                               disabled={!ALL_FREE && tier === 'FREE'}
                                value={config.headerTitleColor}
                                onChange={(e) => setConfig({ ...config, headerTitleColor: e.target.value })}
                                className="h-9 w-full border border-charcoal/20 rounded"
@@ -351,14 +356,14 @@ export default function Page() {
                              <div className="text-xs text-charcoal/60">Title Align</div>
                              <div className="flex bg-gray-200/60 p-1 rounded-lg">
                                <button
-                                 disabled={tier === 'FREE'}
+                                 disabled={!ALL_FREE && tier === 'FREE'}
                                  onClick={() => setConfig({ ...config, headerTitleAlign: 'left' })}
                                  className={`flex-1 py-1.5 text-xs font-semibold rounded-md ${config.headerTitleAlign === 'left' ? 'bg-white shadow-sm text-charcoal' : 'text-charcoal/60'}`}
                                >
                                  Left
                                </button>
                                <button
-                                 disabled={tier === 'FREE'}
+                               disabled={!ALL_FREE && tier === 'FREE'}
                                  onClick={() => setConfig({ ...config, headerTitleAlign: 'center' })}
                                  className={`flex-1 py-1.5 text-xs font-semibold rounded-md ${config.headerTitleAlign === 'center' ? 'bg-white shadow-sm text-charcoal' : 'text-charcoal/60'}`}
                                >
@@ -377,7 +382,7 @@ export default function Page() {
                          <div className="flex items-center gap-3">
                            <button
                              onClick={() => {
-                               if (tier !== 'TEACHER') { setOpenPricing(true); return }
+                               if (!ALL_FREE && tier !== 'TEACHER') { setOpenPricing(true); return }
                                logoInputRef.current?.click()
                              }}
                              className={`px-3 py-2 text-sm rounded-lg border ${tier !== 'TEACHER' ? 'border-charcoal/20 text-charcoal/40 bg-gray-50 cursor-not-allowed' : 'border-charcoal/20 bg-white hover:border-emerald hover:text-emerald'}`}
@@ -396,7 +401,7 @@ export default function Page() {
                              accept="image/*"
                              className="sr-only"
                              onChange={(e) => {
-                               if (tier !== 'TEACHER') { setOpenPricing(true); return }
+                               if (!ALL_FREE && tier !== 'TEACHER') { setOpenPricing(true); return }
                                const file = e.target.files?.[0]
                                if (!file) return
                                setLogoFileName(file.name)
@@ -429,7 +434,7 @@ export default function Page() {
 
           {/* Footer Actions */}
           <div className="p-4 border-t border-charcoal/10 bg-white space-y-3 z-20">
-             {tier === 'FREE' ? (
+             {(!ALL_FREE && tier === 'FREE') ? (
                  <button 
                     onClick={async () => {
                        try {
@@ -446,16 +451,18 @@ export default function Page() {
              ) : (
                 <button 
                    onClick={async () => {
-                      try {
-                        const res = await fetch('/api/session', { cache: 'no-store' })
-                        const data = await res.json()
-                        if (!(data.active && (data.tier === 'TEACHER' || data.tier === 'PERSONAL'))) {
-                          setTier('FREE')
-                          setUserTier('FREE')
-                          alert('License inactive. Please verify your license.')
-                          return
-                        }
-                      } catch {}
+                      if (!ALL_FREE) {
+                        try {
+                          const res = await fetch('/api/session', { cache: 'no-store' })
+                          const data = await res.json()
+                          if (!(data.active && (data.tier === 'TEACHER' || data.tier === 'PERSONAL'))) {
+                            setTier('FREE')
+                            setUserTier('FREE')
+                            alert('License inactive. Please verify your license.')
+                            return
+                          }
+                        } catch {}
+                      }
                       if (userMode === 'BATCH') {
                          const rows = nameList.split(/\r?\n/).map(s => s.trim()).filter(Boolean)
                          if (rows.length === 0) return alert('Please enter at least one name.')
@@ -492,11 +499,10 @@ export default function Page() {
                 </button>
              )}
              
-             <div className="flex items-center justify-center gap-4 text-xs text-charcoal/40">
-                <button onClick={() => setOpenLicense(true)} className="hover:text-charcoal transition-colors">Enter License Key</button>
-                <span>•</span>
-                <a href="/help" className="hover:text-charcoal transition-colors">Help</a>
-             </div>
+            <div className="flex items-center justify-center gap-4 text-xs text-charcoal/40">
+               {!ALL_FREE && <button onClick={() => setOpenLicense(true)} className="hover:text-charcoal transition-colors">Enter License Key</button>}
+               <a href="/help" className="hover:text-charcoal transition-colors">Help</a>
+            </div>
           </div>
        </aside>
 
@@ -523,8 +529,8 @@ export default function Page() {
        </main>
 
        {/* Modals */}
-       {openPricing && <PricingModal onClose={closeUpsell} />}
-       {openLicense && <LicenseModal onClose={() => setOpenLicense(false)} onVerified={async () => {
+       {!ALL_FREE && openPricing && <PricingModal onClose={closeUpsell} />}
+       {!ALL_FREE && openLicense && <LicenseModal onClose={() => setOpenLicense(false)} onVerified={async () => {
           try {
             const res = await fetch('/api/session', { cache: 'no-store' })
             const data = await res.json()

@@ -78,6 +78,8 @@ export const HEADER_PT = 100
 export const FOOTER_PT = 40
 export const MARGIN_PT = 36
 
+export const ALL_FREE = (process.env.NEXT_PUBLIC_ALL_FREE === '1' || process.env.NEXT_PUBLIC_ALL_FREE === 'true')
+
 export const DEFAULT_CONFIG: WorksheetConfig = {
   paper: PAPER_SIZES.letter,
   grade: 'prek',
@@ -85,7 +87,7 @@ export const DEFAULT_CONFIG: WorksheetConfig = {
   fontStyle: 'print',
   density: 5,
   wordSpacingPt: 24,
-  pro: false,
+  pro: ALL_FREE,
   title: 'Name Tracing Practice',
   watermark: 'freenametrace.com',
   watermarkColor: THEME.charcoal,
@@ -98,7 +100,7 @@ export const DEFAULT_CONFIG: WorksheetConfig = {
   theme: THEME,
   fontFamilies: { print: 'KG_Dots, sans-serif', cursive: 'Learning_Curve, cursive' },
   titleFontFamily: 'RoundedTitle, system-ui, sans-serif',
-  showHeaderInfo: false,
+  showHeaderInfo: ALL_FREE,
   showWatermark: false,
   headerTitleColor: THEME.charcoal,
   headerTitleScale: 0.28,
