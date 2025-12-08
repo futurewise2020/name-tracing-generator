@@ -2,21 +2,26 @@ import type { MetadataRoute } from 'next'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
-  const pages = [
-    '/',
-    '/pricing',
-    '/compare-plans',
-    '/help',
-    '/help/printing',
-    '/help/classroom',
-    '/privacy',
-    '/tos',
-  ]
   const now = new Date().toISOString()
-  return pages.map((p) => ({
-    url: `${base}${p}`,
+  const entries: Array<{ path: string; freq: MetadataRoute.Sitemap[number]['changeFrequency']; priority: number }> = [
+    { path: '/', freq: 'daily', priority: 1 },
+    { path: '/pricing', freq: 'weekly', priority: 0.8 },
+    { path: '/compare-plans', freq: 'weekly', priority: 0.8 },
+    { path: '/templates', freq: 'weekly', priority: 0.7 },
+    { path: '/help', freq: 'monthly', priority: 0.6 },
+    { path: '/help/printing', freq: 'monthly', priority: 0.6 },
+    { path: '/help/classroom', freq: 'monthly', priority: 0.6 },
+    { path: '/faq', freq: 'monthly', priority: 0.6 },
+    { path: '/glossary', freq: 'monthly', priority: 0.5 },
+    { path: '/contact', freq: 'monthly', priority: 0.5 },
+    { path: '/privacy', freq: 'yearly', priority: 0.3 },
+    { path: '/terms', freq: 'yearly', priority: 0.3 },
+    { path: '/tos', freq: 'yearly', priority: 0.3 },
+  ]
+  return entries.map((e) => ({
+    url: `${base}${e.path}`,
     lastModified: now,
-    changeFrequency: 'weekly',
-    priority: p === '/' ? 1 : 0.5,
+    changeFrequency: e.freq,
+    priority: e.priority,
   }))
 }
