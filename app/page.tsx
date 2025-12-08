@@ -502,6 +502,7 @@ export default function Page() {
             <div className="flex items-center justify-center gap-4 text-xs text-charcoal/40">
                {!ALL_FREE && <button onClick={() => setOpenLicense(true)} className="hover:text-charcoal transition-colors">Enter License Key</button>}
                <a href="/help" className="hover:text-charcoal transition-colors">Help</a>
+               {ALL_FREE && DONATE_URL && <a href={DONATE_URL} target="_blank" rel="noopener noreferrer" className="hover:text-emerald transition-colors">Donate</a>}
             </div>
           </div>
        </aside>

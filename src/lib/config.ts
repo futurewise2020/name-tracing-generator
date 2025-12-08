@@ -156,4 +156,7 @@ export const GUMROAD_IDS = {
 }
 export const GUMROAD_PERMALINK = process.env.NEXT_PUBLIC_GUMROAD_PERMALINK || ''
 export const LICENSE_PUBLIC_KEY_PEM = process.env.NEXT_PUBLIC_LICENSE_PUBKEY_PEM || ''
-export const DONATE_URL = process.env.NEXT_PUBLIC_DONATE_URL || ''
+export const PAYPAL_DONATE_BUTTON_ID = process.env.NEXT_PUBLIC_PAYPAL_BUTTON_ID || ''
+export const DONATE_URL = (process.env.NEXT_PUBLIC_DONATE_URL && process.env.NEXT_PUBLIC_DONATE_URL.length > 0)
+  ? process.env.NEXT_PUBLIC_DONATE_URL
+  : (PAYPAL_DONATE_BUTTON_ID ? `https://www.paypal.com/donate/?hosted_button_id=${PAYPAL_DONATE_BUTTON_ID}` : '')
