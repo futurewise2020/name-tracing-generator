@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { KeyRound, X } from 'lucide-react'
+import { verifyLicense } from '../lib/gumroad'
 
 export interface LicenseModalProps {
   onClose: () => void
@@ -15,17 +16,20 @@ export function LicenseModal({ onClose, onVerified }: LicenseModalProps) {
     setLoading(true)
     setError(null)
     try {
-      const res = await fetch('/api/verify-license', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ license_key: key }),
-      })
-      const data = await res.json()
-      if (data.success && (data.tier === 'PERSONAL' || data.tier === 'TEACHER')) {
-        onVerified(data.tier, key)
+      const res = await verifyLicense(key)
+      if (res.success && (res.tier === 'PERSONAL' || res.tier === 'TEACHER')) {
+        try {
+          localStorage.setItem('nametrack_license', JSON.stringify({
+            key: res.license_key,
+            tier: res.tier,
+            date: new Date().toISOString()
+          }))
+        } catch {}
+        
+        onVerified(res.tier, key)
         onClose()
       } else {
-        setError(String(data.error || 'Invalid license key. Please check and try again.'))
+        setError(res.error || 'Invalid license key. Please check and try again.')
       }
     } catch {
       setError('Verification failed. Please try again later.')

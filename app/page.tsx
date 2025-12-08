@@ -52,22 +52,17 @@ export default function Page() {
       }
       if (typeof rawText === 'string' && rawText.length > 0) setText(rawText)
     } catch {}
-    ;(async () => {
-      try {
-        const res = await fetch('/api/session', { cache: 'no-store' })
-        const data = await res.json()
-        if (data.active && (data.tier === 'TEACHER' || data.tier === 'PERSONAL')) {
-          setTier(data.tier)
-          setUserTier(data.tier === 'TEACHER' ? 'TEACHER' : 'FREE')
-        } else {
-          setTier('FREE')
-          setUserTier('FREE')
+
+    try {
+      const savedLicense = localStorage.getItem('nametrack_license')
+      if (savedLicense) {
+        const parsed = JSON.parse(savedLicense)
+        if (parsed.tier === 'TEACHER' || parsed.tier === 'PERSONAL') {
+          setTier(parsed.tier)
+          setUserTier(parsed.tier === 'TEACHER' ? 'TEACHER' : 'FREE')
         }
-      } catch {
-        setTier('FREE')
-        setUserTier('FREE')
       }
-    })()
+    } catch {}
   }, [])
 
   useEffect(() => {
