@@ -153,3 +153,4 @@ export const GUMROAD_IDS = {
   TEACHER: process.env.GUMROAD_ID_TEACHER || process.env.NEXT_PUBLIC_GUMROAD_ID_TEACHER || 'zqokr',
 }
 export const GUMROAD_PERMALINK = process.env.NEXT_PUBLIC_GUMROAD_PERMALINK || ''
+export const LICENSE_PUBLIC_KEY_PEM = process.env.NEXT_PUBLIC_LICENSE_PUBKEY_PEM || ''

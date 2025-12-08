@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { KeyRound, X } from 'lucide-react'
 import { verifyLicense } from '../lib/gumroad'
+import { verifyLicenseToken } from '../lib/licenseToken'
 
 export interface LicenseModalProps {
   onClose: () => void
@@ -16,6 +17,26 @@ export function LicenseModal({ onClose, onVerified }: LicenseModalProps) {
     setLoading(true)
     setError(null)
     try {
+      const isToken = key.includes('.') && key.split('.').length === 3
+      if (isToken) {
+        const tok = await verifyLicenseToken(key)
+        if (tok.success && (tok.tier === 'PERSONAL' || tok.tier === 'TEACHER')) {
+          try {
+            localStorage.setItem('nametrack_license', JSON.stringify({
+              key,
+              tier: tok.tier,
+              date: new Date().toISOString()
+            }))
+          } catch {}
+          onVerified(tok.tier, key)
+          onClose()
+          return
+        } else {
+          setError(tok.error || 'Invalid token.')
+          return
+        }
+      }
+
       const res = await verifyLicense(key)
       if (res.success && (res.tier === 'PERSONAL' || res.tier === 'TEACHER')) {
         try {
