@@ -21,6 +21,7 @@ export function PricingModal({ onClose }: PricingModalProps) {
           </div>
         </div>
         <div className="text-xs text-charcoal/60">Upgrade to unlock cursive font, clean PDFs, custom headers, class batch export and more.</div>
+        <div className="mt-2 text-xs text-charcoal/60">Payment completes on Gumroad. We will automatically email your Pro Token to unlock features.</div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
           <div className="rounded-xl border border-charcoal/10 p-4">
             <div className="flex items-center justify-between">
