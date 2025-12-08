@@ -95,8 +95,9 @@ export async function GET() {
       const v = await verifyWithGumroad(license_key, cfg.productRef, access_token || undefined)
       const isValid = v.success && !(v.raw?.purchase?.refunded || v.raw?.purchase?.chargebacked || v.raw?.purchase?.cancelled || v.raw?.purchase?.subscription_cancelled)
       if (!isValid) return NextResponse.json({ active: !!payload, tier: payload ? payload.tier : 'FREE' })
-      const tier = v.raw?.purchase?.seller_id ? (v.raw?.product_id || v.raw?.product_permalink ? payload?.tier || (v.raw?.success ? 'PERSONAL' : 'PERSONAL') : 'PERSONAL') : (payload?.tier || 'PERSONAL')
-      const newPayload = { tier: (tier === 'TEACHER' ? 'TEACHER' : 'PERSONAL') as 'PERSONAL' | 'TEACHER', exp: Date.now() + 90 * 24 * 60 * 60 * 1000 }
+      const variantsText = String(v.raw?.purchase?.variants || '').toLowerCase()
+      const tierSel: 'PERSONAL' | 'TEACHER' = variantsText.includes('teacher') ? 'TEACHER' : 'PERSONAL'
+      const newPayload = { tier: tierSel, exp: Date.now() + 90 * 24 * 60 * 60 * 1000 }
       const rawNew = JSON.stringify(newPayload)
       const h = crypto.createHmac('sha256', secret).update(rawNew).digest('hex')
       const newToken = `${rawNew}.${h}`

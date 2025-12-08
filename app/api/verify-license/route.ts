@@ -49,8 +49,6 @@ export async function POST(req: Request) {
     const access_token = process.env.GUMROAD_ACCESS_TOKEN || ''
     const teacherId = process.env.GUMROAD_ID_TEACHER || GUMROAD_IDS.TEACHER
     const personalId = process.env.GUMROAD_ID_PERSONAL || GUMROAD_IDS.PERSONAL
-    const extrasRaw = process.env.GUMROAD_ID_EXTRA || ''
-    const extras = extrasRaw.split(',').map(s => s.trim()).filter(Boolean)
 
     if (!teacherId && !personalId) {
       return NextResponse.json({ 
@@ -96,7 +94,7 @@ export async function POST(req: Request) {
       const bad = Boolean(p.refunded || p.chargebacked || p.cancelled || p.subscription_cancelled)
       return !bad
     }
-    const refs = [teacherId, personalId, ...extras].map(x => String(x || '').trim()).filter(Boolean)
+    const refs = [teacherId, personalId].map(x => String(x || '').trim()).filter(Boolean)
     const tried: Set<string> = new Set()
     for (const ref of refs) {
       if (!ref || tried.has(ref)) continue
@@ -104,7 +102,7 @@ export async function POST(req: Request) {
       const v = await verifyWithGumroad(license_key, ref, access_token || undefined)
       if (v.success && isValidPurchase(v.raw)) {
         const variantsText = String(v.raw?.purchase?.variants || '').toLowerCase()
-        const isTeacher = variantsText.includes('teacher') || ref === teacherId
+        const isTeacher = variantsText.includes('teacher')
         const tierSel: 'PERSONAL' | 'TEACHER' = isTeacher ? 'TEACHER' : 'PERSONAL'
         const payload = { tier: tierSel, exp: Date.now() + 90 * 24 * 60 * 60 * 1000 }
         const token = sign(payload)
