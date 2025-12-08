@@ -152,3 +152,4 @@ export const GUMROAD_IDS = {
   PERSONAL: process.env.GUMROAD_ID_PERSONAL || process.env.NEXT_PUBLIC_GUMROAD_ID_PERSONAL || 'ydjamu',
   TEACHER: process.env.GUMROAD_ID_TEACHER || process.env.NEXT_PUBLIC_GUMROAD_ID_TEACHER || 'zqokr',
 }
+export const GUMROAD_PERMALINK = process.env.NEXT_PUBLIC_GUMROAD_PERMALINK || ''

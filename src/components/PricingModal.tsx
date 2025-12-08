@@ -1,4 +1,4 @@
-import { GUMROAD_IDS } from '../lib/config'
+import { GUMROAD_PERMALINK } from '../lib/config'
 import { PLAN_FEATURES, PLAN_SUPPORT } from '../lib/plans'
 import { X, CreditCard } from 'lucide-react'
 
@@ -7,8 +7,9 @@ export interface PricingModalProps {
 }
 
 export function PricingModal({ onClose }: PricingModalProps) {
-  const personalUrl = GUMROAD_IDS.PERSONAL ? `https://gumroad.com/l/${GUMROAD_IDS.PERSONAL}` : ''
-  const teacherUrl = GUMROAD_IDS.TEACHER ? `https://gumroad.com/l/${GUMROAD_IDS.TEACHER}` : ''
+  const purchaseUrl = GUMROAD_PERMALINK ? `https://gumroad.com/l/${GUMROAD_PERMALINK}` : ''
+  const personalUrl = purchaseUrl
+  const teacherUrl = purchaseUrl
   return (
     <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center p-4 z-50">
       <div className="w-full max-w-2xl rounded-2xl border border-charcoal/10 bg-white shadow-2xl p-6">

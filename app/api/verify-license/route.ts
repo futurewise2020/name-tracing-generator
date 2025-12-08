@@ -49,6 +49,8 @@ export async function POST(req: Request) {
     const access_token = process.env.GUMROAD_ACCESS_TOKEN || ''
     const teacherId = process.env.GUMROAD_ID_TEACHER || GUMROAD_IDS.TEACHER
     const personalId = process.env.GUMROAD_ID_PERSONAL || GUMROAD_IDS.PERSONAL
+    const extrasRaw = process.env.GUMROAD_ID_EXTRA || ''
+    const extras = extrasRaw.split(',').map(s => s.trim()).filter(Boolean)
 
     if (!teacherId && !personalId) {
       return NextResponse.json({ 
@@ -94,13 +96,15 @@ export async function POST(req: Request) {
       const bad = Boolean(p.refunded || p.chargebacked || p.cancelled || p.subscription_cancelled)
       return !bad
     }
-    const singleMode = (!teacherId || !personalId) || teacherId === personalId
-    if (singleMode) {
-      const ref = teacherId || personalId as string
+    const refs = [teacherId, personalId, ...extras].map(x => String(x || '').trim()).filter(Boolean)
+    const tried: Set<string> = new Set()
+    for (const ref of refs) {
+      if (!ref || tried.has(ref)) continue
+      tried.add(ref)
       const v = await verifyWithGumroad(license_key, ref, access_token || undefined)
       if (v.success && isValidPurchase(v.raw)) {
         const variantsText = String(v.raw?.purchase?.variants || '').toLowerCase()
-        const isTeacher = variantsText.includes('teacher')
+        const isTeacher = variantsText.includes('teacher') || ref === teacherId
         const tierSel: 'PERSONAL' | 'TEACHER' = isTeacher ? 'TEACHER' : 'PERSONAL'
         const payload = { tier: tierSel, exp: Date.now() + 90 * 24 * 60 * 60 * 1000 }
         const token = sign(payload)
@@ -109,36 +113,11 @@ export async function POST(req: Request) {
         setRefresh(res, { license: enc(license_key), productRef: ref }, 365)
         return res
       }
-      lastError = (v.raw as any)?.message
-    } else if (teacherId) {
-      const t = await verifyWithGumroad(license_key, teacherId, access_token || undefined)
-      if (t.success && isValidPurchase(t.raw)) {
-        const payload = { tier: 'TEACHER' as const, exp: Date.now() + 90 * 24 * 60 * 60 * 1000 }
-        const token = sign(payload)
-        const res = NextResponse.json({ success: true, tier: 'TEACHER' })
-        setCookie(res, token, 90)
-        setRefresh(res, { license: enc(license_key), productRef: teacherId }, 365)
-        return res
-      }
-      lastError = (t.raw as any)?.message
+      lastError = (v.raw as any)?.message || lastError
     }
 
-    // Then Personal
-    if (!singleMode && personalId) {
-      const p = await verifyWithGumroad(license_key, personalId, access_token || undefined)
-      if (p.success && isValidPurchase(p.raw)) {
-        const payload = { tier: 'PERSONAL' as const, exp: Date.now() + 90 * 24 * 60 * 60 * 1000 }
-        const token = sign(payload)
-        const res = NextResponse.json({ success: true, tier: 'PERSONAL' })
-        setCookie(res, token, 90)
-        setRefresh(res, { license: enc(license_key), productRef: personalId }, 365)
-        return res
-      }
-      lastError = (p.raw as any)?.message || lastError
-    }
-
-    const errorMsg = lastError || 'Invalid license key.'
-    return NextResponse.json({ success: false, tier: 'FREE', error: errorMsg })
+  const errorMsg = lastError || 'Invalid license key.'
+  return NextResponse.json({ success: false, tier: 'FREE', error: errorMsg })
   } catch {
     return NextResponse.json({ success: false, tier: 'FREE', error: 'Verification failed. Please try again later.' })
   }
