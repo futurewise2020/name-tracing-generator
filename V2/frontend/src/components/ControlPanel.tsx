@@ -1,13 +1,30 @@
 "use client"
 import { useMetadata } from '@state/MetadataContext'
+import { TEMPLATES } from '@lib/templates'
 import { PAPER_SIZES, THEME } from '@lib/config'
 import type { PaperId, InputType, FontKind, LineStyle } from '@lib/metadata'
 
 // 中文注释：ControlPanel 作为左侧控制面板，包含可折叠的配置分组。所有控件的变更通过 MetadataContext 映射为 IMetadataConfig 的属性更新，从而驱动右侧预览的实时渲染。
 export default function ControlPanel() {
-  const { metadata, set, reset } = useMetadata()
+  const { metadata, set, reset, setTemplate } = useMetadata()
   return (
     <div className="space-y-3">
+      <details className="panel" open>
+        <summary className="panel-header">
+          <span style={{ color: THEME.charcoal, fontWeight: 600 }}>Template</span>
+          <span className="text-xs" style={{ color: 'rgba(44,44,44,0.6)' }}>Choose a preset layout</span>
+        </summary>
+        <div className="panel-body">
+          <div className="row">
+            <label className="label">Template</label>
+            <select className="input" value={metadata.templateId} onChange={e => setTemplate(e.target.value as keyof typeof TEMPLATES)}>
+              {Object.values(TEMPLATES).map(t => (
+                <option key={t.id} value={t.id}>{t.name}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </details>
       <details className="panel" open>
         <summary className="panel-header">
           <span style={{ color: THEME.charcoal, fontWeight: 600 }}>Layout Physics</span>
