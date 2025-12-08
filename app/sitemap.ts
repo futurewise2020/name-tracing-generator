@@ -1,7 +1,8 @@
 import type { MetadataRoute } from 'next'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+  const raw = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+  const norm = /^https?:\/\//.test(raw) ? raw : `https://${raw.replace(/^\/*|\/*$/g, '')}`
   const now = new Date().toISOString()
   const entries: Array<{ path: string; freq: MetadataRoute.Sitemap[number]['changeFrequency']; priority: number }> = [
     { path: '/', freq: 'daily', priority: 1 },
@@ -19,7 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/tos', freq: 'yearly', priority: 0.3 },
   ]
   return entries.map((e) => ({
-    url: `${base}${e.path}`,
+    url: `${norm}${e.path}`,
     lastModified: now,
     changeFrequency: e.freq,
     priority: e.priority,

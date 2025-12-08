@@ -6,9 +6,7 @@ async function verifyWithGumroad(license_key: string, productRef: string, access
   const url = 'https://api.gumroad.com/v2/licenses/verify'
   const params = new URLSearchParams()
   params.set('license_key', license_key)
-  const useId = /^\d+$/.test(productRef) || /={1,2}$/.test(productRef) || productRef.includes('_')
-  if (useId) params.set('product_id', productRef)
-  else params.set('product_permalink', productRef)
+  params.set('product_id', productRef)
   if (access_token) params.set('access_token', access_token)
   const headers = {
     'Content-Type': 'application/x-www-form-urlencoded',
