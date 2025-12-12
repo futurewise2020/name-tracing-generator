@@ -1,5 +1,5 @@
-import { ChangeEvent } from 'react'
-import { Lock } from 'lucide-react'
+import { ChangeEvent, useState } from 'react'
+import { Lock, Loader2 } from 'lucide-react'
 import { DEFAULT_CONFIG, PAPER_SIZES, WorksheetConfig, WORD_SPACING_PT_SPEC } from '../lib/config'
 import { downloadWorksheet } from '../lib/export'
 
@@ -12,6 +12,7 @@ export interface ControlsProps {
 }
 
 export function Controls({ config, onChange, text, onTextChange, onLockedClick }: ControlsProps) {
+  const [isDownloading, setIsDownloading] = useState(false)
   const set = (patch: Partial<WorksheetConfig>) => onChange({ ...config, ...patch })
 
   const onDensity = (e: ChangeEvent<HTMLInputElement>) => set({ density: Number(e.target.value) })
@@ -37,6 +38,15 @@ export function Controls({ config, onChange, text, onTextChange, onLockedClick }
   const onClearLogo = () => {
     if (!config.pro) return onLockedClick()
     set({ logoDataUrl: undefined })
+  }
+
+  const handleDownload = async () => {
+    setIsDownloading(true)
+    try {
+      await downloadWorksheet('preview-svg', config)
+    } finally {
+      setIsDownloading(false)
+    }
   }
 
   return (
@@ -113,8 +123,19 @@ export function Controls({ config, onChange, text, onTextChange, onLockedClick }
           <button onClick={() => set({ pro: !config.pro })} className="px-4 py-2 rounded bg-emerald text-white">
             Toggle {config.pro ? 'Pro' : 'Free'}
           </button>
-          <button onClick={() => downloadWorksheet('preview-svg', config)} className="px-4 py-2 rounded border border-charcoal/20">
-            Download PDF
+          <button
+            onClick={handleDownload}
+            disabled={isDownloading}
+            className="flex items-center gap-2 px-4 py-2 rounded border border-charcoal/20 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {isDownloading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Downloading...</span>
+              </>
+            ) : (
+              'Download PDF'
+            )}
           </button>
         </div>
       </div>
