@@ -252,6 +252,7 @@ export default function Page() {
                              <span className="text-xs font-medium">{config.density}x</span>
                           </div>
                           <input 
+                             aria-label="Trace repetitions density"
                              type="range" min="1" max="10" step="1"
                              value={config.density}
                              onChange={(e) => setConfig({ ...config, density: parseInt(e.target.value) })}
@@ -266,9 +267,23 @@ export default function Page() {
                              <span className="text-xs font-medium">{config.wordSpacingPt}pt</span>
                           </div>
                           <div className="flex items-center gap-2">
-                              <button className="p-1 rounded border hover:bg-gray-50" onClick={() => setConfig({ ...config, wordSpacingPt: Math.max(WORD_SPACING_PT_SPEC[config.grade].min, config.wordSpacingPt - WORD_SPACING_PT_SPEC[config.grade].step) })}><Minus size={14}/></button>
+                              <button
+                                aria-label="Decrease word spacing"
+                                disabled={config.wordSpacingPt <= WORD_SPACING_PT_SPEC[config.grade].min}
+                                className="p-1 rounded border hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                                onClick={() => setConfig({ ...config, wordSpacingPt: Math.max(WORD_SPACING_PT_SPEC[config.grade].min, config.wordSpacingPt - WORD_SPACING_PT_SPEC[config.grade].step) })}
+                              >
+                                <Minus size={14}/>
+                              </button>
                               <div className="flex-1 text-center text-xs text-charcoal/40">Adjust gap</div>
-                              <button className="p-1 rounded border hover:bg-gray-50" onClick={() => setConfig({ ...config, wordSpacingPt: Math.min(WORD_SPACING_PT_SPEC[config.grade].max, config.wordSpacingPt + WORD_SPACING_PT_SPEC[config.grade].step) })}><Plus size={14}/></button>
+                              <button
+                                aria-label="Increase word spacing"
+                                disabled={config.wordSpacingPt >= WORD_SPACING_PT_SPEC[config.grade].max}
+                                className="p-1 rounded border hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                                onClick={() => setConfig({ ...config, wordSpacingPt: Math.min(WORD_SPACING_PT_SPEC[config.grade].max, config.wordSpacingPt + WORD_SPACING_PT_SPEC[config.grade].step) })}
+                              >
+                                <Plus size={14}/>
+                              </button>
                           </div>
                       </div>
 
