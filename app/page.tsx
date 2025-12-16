@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, useRef } from 'react'
 import { 
   Lock, User, School, Baby, Pencil, Type, Grid3X3, FileText, 
   Minus, Plus, Check, ChevronDown, Download, Palette, Layout, Settings,
-  LogOut, CreditCard
+  LogOut, CreditCard, Loader2
 } from 'lucide-react'
 import { TracingPDF } from '../src/components/TracingPDF'
 import { ClassAdjustments } from '../src/components/ClassAdjustments'
@@ -27,6 +27,7 @@ export default function Page() {
   const [openLicense, setOpenLicense] = useState<boolean>(false)
   const [openClassAdjust, setOpenClassAdjust] = useState<boolean>(false)
   const [logoFileName, setLogoFileName] = useState<string>('')
+  const [isDownloading, setIsDownloading] = useState<boolean>(false)
   const logoInputRef = useRef<HTMLInputElement | null>(null)
 
   const openUpsell = () => setOpenPricing(true)
@@ -438,64 +439,83 @@ export default function Page() {
                  <button 
                     onClick={async () => {
                        try {
+                          setIsDownloading(true)
                           const { downloadWorksheet } = await import('../src/lib/export')
                           await downloadWorksheet('preview-svg', config)
                        } catch (e) {
                           alert('Download failed. Please try again.')
+                       } finally {
+                          setIsDownloading(false)
                        }
                     }}
-                    className="w-full py-3 bg-emerald text-white rounded-xl font-bold shadow-lg shadow-emerald/20 hover:bg-emerald/90 hover:scale-[1.02] transition-all flex items-center justify-center gap-2"
+                    disabled={isDownloading}
+                    className="w-full py-3 bg-emerald text-white rounded-xl font-bold shadow-lg shadow-emerald/20 hover:bg-emerald/90 hover:scale-[1.02] transition-all flex items-center justify-center gap-2 disabled:opacity-75 disabled:cursor-wait"
                  >
-                    <Download size={18} /> Download PDF (Free)
+                    {isDownloading ? <Loader2 className="animate-spin" size={18} /> : <Download size={18} />}
+                    {isDownloading ? 'Generating...' : 'Download PDF (Free)'}
                  </button>
              ) : (
                 <button 
                    onClick={async () => {
-                      if (!ALL_FREE) {
-                        try {
-                          const res = await fetch('/api/session', { cache: 'no-store' })
-                          const data = await res.json()
-                          if (!(data.active && (data.tier === 'TEACHER' || data.tier === 'PERSONAL'))) {
-                            setTier('FREE')
-                            setUserTier('FREE')
-                            alert('License inactive. Please verify your license.')
-                            return
-                          }
-                        } catch {}
-                      }
-                      if (userMode === 'BATCH') {
-                         const rows = nameList.split(/\r?\n/).map(s => s.trim()).filter(Boolean)
-                         if (rows.length === 0) return alert('Please enter at least one name.')
-                          
-                         // We need a better way to handle batch downloads without blocking UI
-                         // For now, we'll iterate with a delay to allow state updates to propagate
-                         // NOTE: This is a bit hacky because React state updates are async. 
-                         // A proper solution requires the export function to take 'text' as an argument instead of reading from DOM or state.
-                         // However, downloadWorksheet reads from DOM ID 'preview-svg'.
-                         // So we must update state -> wait for render -> download.
-                          
-                         alert('Starting batch download. Please do not close the window.')
-                          
-                         for (let i = 0; i < rows.length; i++) {
-                            const name = rows[i]
-                            setText(name)
-                            // Wait for render
-                            await new Promise(resolve => setTimeout(resolve, 500)) 
-                            
-                            const { downloadWorksheet } = await import('../src/lib/export')
-                            // We use a custom filename for each
-                            await downloadWorksheet('preview-svg', { ...config, title: config.title }, `worksheet-${name.replace(/[^a-z0-9]/gi, '_')}`)
+                      if (isDownloading) return;
+                      setIsDownloading(true);
+                      try {
+                        if (!ALL_FREE) {
+                           try {
+                             const res = await fetch('/api/session', { cache: 'no-store' })
+                             const data = await res.json()
+                             if (!(data.active && (data.tier === 'TEACHER' || data.tier === 'PERSONAL'))) {
+                               setTier('FREE')
+                               setUserTier('FREE')
+                               alert('License inactive. Please verify your license.')
+                               setIsDownloading(false);
+                               return
+                             }
+                           } catch {}
                          }
-                          
-                         setText(rows[0] || 'Done') // Reset to first or default
-                      } else {
-                         const { downloadWorksheet } = await import('../src/lib/export')
-                         await downloadWorksheet('preview-svg', config)
+                         if (userMode === 'BATCH') {
+                            const rows = nameList.split(/\r?\n/).map(s => s.trim()).filter(Boolean)
+                            if (rows.length === 0) {
+                              setIsDownloading(false);
+                              return alert('Please enter at least one name.')
+                            }
+
+                            // We need a better way to handle batch downloads without blocking UI
+                            // For now, we'll iterate with a delay to allow state updates to propagate
+                            // NOTE: This is a bit hacky because React state updates are async.
+                            // A proper solution requires the export function to take 'text' as an argument instead of reading from DOM or state.
+                            // However, downloadWorksheet reads from DOM ID 'preview-svg'.
+                            // So we must update state -> wait for render -> download.
+
+                            // alert('Starting batch download. Please do not close the window.')
+
+                            for (let i = 0; i < rows.length; i++) {
+                               const name = rows[i]
+                               setText(name)
+                               // Wait for render
+                               await new Promise(resolve => setTimeout(resolve, 500))
+
+                               const { downloadWorksheet } = await import('../src/lib/export')
+                               // We use a custom filename for each
+                               await downloadWorksheet('preview-svg', { ...config, title: config.title }, `worksheet-${name.replace(/[^a-z0-9]/gi, '_')}`)
+                            }
+
+                            setText(rows[0] || 'Done') // Reset to first or default
+                         } else {
+                            const { downloadWorksheet } = await import('../src/lib/export')
+                            await downloadWorksheet('preview-svg', config)
+                         }
+                      } catch(e) {
+                         alert('Download failed. Please try again.')
+                      } finally {
+                         setIsDownloading(false)
                       }
                    }}
-                   className="w-full py-3 bg-violet-600 text-white rounded-xl font-bold shadow-lg shadow-violet-600/20 hover:bg-violet-700 hover:scale-[1.02] transition-all flex items-center justify-center gap-2"
+                   disabled={isDownloading}
+                   className="w-full py-3 bg-violet-600 text-white rounded-xl font-bold shadow-lg shadow-violet-600/20 hover:bg-violet-700 hover:scale-[1.02] transition-all flex items-center justify-center gap-2 disabled:opacity-75 disabled:cursor-wait"
                 >
-                   <Download size={18} /> {userMode === 'BATCH' ? 'Download Class Batch' : 'Download PDF (Pro)'}
+                   {isDownloading ? <Loader2 className="animate-spin" size={18} /> : <Download size={18} />}
+                   {userMode === 'BATCH' ? (isDownloading ? 'Generating Batch...' : 'Download Class Batch') : (isDownloading ? 'Generating...' : 'Download PDF (Pro)')}
                 </button>
              )}
              
