@@ -274,8 +274,11 @@ export default function Page() {
 
                       {/* Grid Lines Toggle */}
                       <div className="flex items-center justify-between">
-                         <span className="text-sm text-charcoal/80">Show Grid Lines</span>
+                         <span id="grid-lines-label" className="text-sm text-charcoal/80">Show Grid Lines</span>
                          <button 
+                            role="switch"
+                            aria-checked={config.lineStyle === 'standard'}
+                            aria-labelledby="grid-lines-label"
                             onClick={() => setConfig({ ...config, lineStyle: config.lineStyle === 'standard' ? 'clean' : 'standard' })}
                             className={`w-10 h-6 rounded-full relative transition-colors ${config.lineStyle === 'standard' ? 'bg-emerald' : 'bg-gray-300'}`}
                          >
@@ -303,8 +306,11 @@ export default function Page() {
                    <div className="pt-2 pb-4 space-y-4">
                       {/* Watermark Toggle */}
                       <div className="flex items-center justify-between">
-                         <span className="text-sm text-charcoal/80">Show Watermark</span>
+                         <span id="watermark-label" className="text-sm text-charcoal/80">Show Watermark</span>
                          <button 
+                            role="switch"
+                            aria-checked={config.showWatermark}
+                            aria-labelledby="watermark-label"
                             onClick={() => setConfig({ ...config, showWatermark: !config.showWatermark })}
                             className={`w-10 h-6 rounded-full relative transition-colors ${config.showWatermark ? 'bg-emerald' : 'bg-gray-300'}`}
                          >
@@ -418,8 +424,11 @@ export default function Page() {
                          )}
                       </div>
                       <div className="mt-4 flex items-center justify-between">
-                        <span className="text-sm text-charcoal/80">Header Info (Name / Date / Score)</span>
+                        <span id="header-info-label" className="text-sm text-charcoal/80">Header Info (Name / Date / Score)</span>
                         <button
+                          role="switch"
+                          aria-checked={config.showHeaderInfo}
+                          aria-labelledby="header-info-label"
                           onClick={() => setConfig({ ...config, showHeaderInfo: !config.showHeaderInfo })}
                           className={`w-10 h-6 rounded-full relative transition-colors ${config.showHeaderInfo ? 'bg-emerald' : 'bg-gray-300'}`}
                         >
