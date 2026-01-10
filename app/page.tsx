@@ -266,16 +266,31 @@ export default function Page() {
                              <span className="text-xs font-medium">{config.wordSpacingPt}pt</span>
                           </div>
                           <div className="flex items-center gap-2">
-                              <button className="p-1 rounded border hover:bg-gray-50" onClick={() => setConfig({ ...config, wordSpacingPt: Math.max(WORD_SPACING_PT_SPEC[config.grade].min, config.wordSpacingPt - WORD_SPACING_PT_SPEC[config.grade].step) })}><Minus size={14}/></button>
+                              <button
+                                 aria-label="Decrease word spacing"
+                                 className="p-1 rounded border hover:bg-gray-50"
+                                 onClick={() => setConfig({ ...config, wordSpacingPt: Math.max(WORD_SPACING_PT_SPEC[config.grade].min, config.wordSpacingPt - WORD_SPACING_PT_SPEC[config.grade].step) })}
+                              >
+                                 <Minus size={14}/>
+                              </button>
                               <div className="flex-1 text-center text-xs text-charcoal/40">Adjust gap</div>
-                              <button className="p-1 rounded border hover:bg-gray-50" onClick={() => setConfig({ ...config, wordSpacingPt: Math.min(WORD_SPACING_PT_SPEC[config.grade].max, config.wordSpacingPt + WORD_SPACING_PT_SPEC[config.grade].step) })}><Plus size={14}/></button>
+                              <button
+                                 aria-label="Increase word spacing"
+                                 className="p-1 rounded border hover:bg-gray-50"
+                                 onClick={() => setConfig({ ...config, wordSpacingPt: Math.min(WORD_SPACING_PT_SPEC[config.grade].max, config.wordSpacingPt + WORD_SPACING_PT_SPEC[config.grade].step) })}
+                              >
+                                 <Plus size={14}/>
+                              </button>
                           </div>
                       </div>
 
                       {/* Grid Lines Toggle */}
                       <div className="flex items-center justify-between">
-                         <span className="text-sm text-charcoal/80">Show Grid Lines</span>
+                         <span id="grid-lines-label" className="text-sm text-charcoal/80">Show Grid Lines</span>
                          <button 
+                            role="switch"
+                            aria-checked={config.lineStyle === 'standard'}
+                            aria-labelledby="grid-lines-label"
                             onClick={() => setConfig({ ...config, lineStyle: config.lineStyle === 'standard' ? 'clean' : 'standard' })}
                             className={`w-10 h-6 rounded-full relative transition-colors ${config.lineStyle === 'standard' ? 'bg-emerald' : 'bg-gray-300'}`}
                          >
@@ -303,8 +318,11 @@ export default function Page() {
                    <div className="pt-2 pb-4 space-y-4">
                       {/* Watermark Toggle */}
                       <div className="flex items-center justify-between">
-                         <span className="text-sm text-charcoal/80">Show Watermark</span>
+                         <span id="watermark-label" className="text-sm text-charcoal/80">Show Watermark</span>
                          <button 
+                            role="switch"
+                            aria-checked={config.showWatermark}
+                            aria-labelledby="watermark-label"
                             onClick={() => setConfig({ ...config, showWatermark: !config.showWatermark })}
                             className={`w-10 h-6 rounded-full relative transition-colors ${config.showWatermark ? 'bg-emerald' : 'bg-gray-300'}`}
                          >
@@ -418,8 +436,11 @@ export default function Page() {
                          )}
                       </div>
                       <div className="mt-4 flex items-center justify-between">
-                        <span className="text-sm text-charcoal/80">Header Info (Name / Date / Score)</span>
+                        <span id="header-info-label" className="text-sm text-charcoal/80">Header Info (Name / Date / Score)</span>
                         <button
+                          role="switch"
+                          aria-checked={config.showHeaderInfo}
+                          aria-labelledby="header-info-label"
                           onClick={() => setConfig({ ...config, showHeaderInfo: !config.showHeaderInfo })}
                           className={`w-10 h-6 rounded-full relative transition-colors ${config.showHeaderInfo ? 'bg-emerald' : 'bg-gray-300'}`}
                         >
