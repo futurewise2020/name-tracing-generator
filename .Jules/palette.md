@@ -1,0 +1,3 @@
+## 2026-01-14 - Accessible Sidebar Controls
+**Learning:** Custom toggle switches (built with div/button) are invisible to screen readers without explicit ARIA roles. Adding `role="switch"` and `aria-checked` transforms them into usable controls without changing their visual design. Similarly, visible text labels (like "Trace Repetitions") are not automatically associated with inputs unless `aria-labelledby` or `htmlFor` is used, leaving screen reader users guessing what a slider controls.
+**Action:** Always verify that custom interactive components have semantic roles and programmatically associated labels, even if the visual label seems obvious. Use `focus-visible` styles to ensure keyboard users can track their focus.
