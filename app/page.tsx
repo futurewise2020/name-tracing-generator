@@ -266,9 +266,9 @@ export default function Page() {
                              <span className="text-xs font-medium">{config.wordSpacingPt}pt</span>
                           </div>
                           <div className="flex items-center gap-2">
-                              <button className="p-1 rounded border hover:bg-gray-50" onClick={() => setConfig({ ...config, wordSpacingPt: Math.max(WORD_SPACING_PT_SPEC[config.grade].min, config.wordSpacingPt - WORD_SPACING_PT_SPEC[config.grade].step) })}><Minus size={14}/></button>
+                              <button aria-label="Decrease word spacing" title="Decrease word spacing" className="p-1 rounded border hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2" onClick={() => setConfig({ ...config, wordSpacingPt: Math.max(WORD_SPACING_PT_SPEC[config.grade].min, config.wordSpacingPt - WORD_SPACING_PT_SPEC[config.grade].step) })}><Minus size={14}/></button>
                               <div className="flex-1 text-center text-xs text-charcoal/40">Adjust gap</div>
-                              <button className="p-1 rounded border hover:bg-gray-50" onClick={() => setConfig({ ...config, wordSpacingPt: Math.min(WORD_SPACING_PT_SPEC[config.grade].max, config.wordSpacingPt + WORD_SPACING_PT_SPEC[config.grade].step) })}><Plus size={14}/></button>
+                              <button aria-label="Increase word spacing" title="Increase word spacing" className="p-1 rounded border hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2" onClick={() => setConfig({ ...config, wordSpacingPt: Math.min(WORD_SPACING_PT_SPEC[config.grade].max, config.wordSpacingPt + WORD_SPACING_PT_SPEC[config.grade].step) })}><Plus size={14}/></button>
                           </div>
                       </div>
 
@@ -276,8 +276,11 @@ export default function Page() {
                       <div className="flex items-center justify-between">
                          <span className="text-sm text-charcoal/80">Show Grid Lines</span>
                          <button 
+                            role="switch"
+                            aria-checked={config.lineStyle === 'standard'}
+                            aria-label="Toggle grid lines"
                             onClick={() => setConfig({ ...config, lineStyle: config.lineStyle === 'standard' ? 'clean' : 'standard' })}
-                            className={`w-10 h-6 rounded-full relative transition-colors ${config.lineStyle === 'standard' ? 'bg-emerald' : 'bg-gray-300'}`}
+                            className={`w-10 h-6 rounded-full relative transition-colors focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2 ${config.lineStyle === 'standard' ? 'bg-emerald' : 'bg-gray-300'}`}
                          >
                             <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-transform ${config.lineStyle === 'standard' ? 'translate-x-4' : 'translate-x-0'}`} />
                          </button>
@@ -305,8 +308,11 @@ export default function Page() {
                       <div className="flex items-center justify-between">
                          <span className="text-sm text-charcoal/80">Show Watermark</span>
                          <button 
+                            role="switch"
+                            aria-checked={config.showWatermark}
+                            aria-label="Toggle watermark"
                             onClick={() => setConfig({ ...config, showWatermark: !config.showWatermark })}
-                            className={`w-10 h-6 rounded-full relative transition-colors ${config.showWatermark ? 'bg-emerald' : 'bg-gray-300'}`}
+                            className={`w-10 h-6 rounded-full relative transition-colors focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2 ${config.showWatermark ? 'bg-emerald' : 'bg-gray-300'}`}
                          >
                             <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-transform ${config.showWatermark ? 'translate-x-4' : 'translate-x-0'}`} />
                          </button>
@@ -420,8 +426,11 @@ export default function Page() {
                       <div className="mt-4 flex items-center justify-between">
                         <span className="text-sm text-charcoal/80">Header Info (Name / Date / Score)</span>
                         <button
+                          role="switch"
+                          aria-checked={config.showHeaderInfo}
+                          aria-label="Toggle header info"
                           onClick={() => setConfig({ ...config, showHeaderInfo: !config.showHeaderInfo })}
-                          className={`w-10 h-6 rounded-full relative transition-colors ${config.showHeaderInfo ? 'bg-emerald' : 'bg-gray-300'}`}
+                          className={`w-10 h-6 rounded-full relative transition-colors focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2 ${config.showHeaderInfo ? 'bg-emerald' : 'bg-gray-300'}`}
                         >
                           <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-transform ${config.showHeaderInfo ? 'translate-x-4' : 'translate-x-0'}`} />
                         </button>
@@ -513,10 +522,10 @@ export default function Page() {
          <div className="hidden md:flex items-center justify-between px-6 py-3 bg-white/50 backdrop-blur border-b border-charcoal/5 absolute top-0 left-0 right-0 z-10">
              <div className="text-xs text-charcoal/50 font-medium">Preview Mode • {config.paper.id === 'letter' ? 'US Letter' : 'A4'}</div>
              <div className="flex items-center gap-2">
-                <button onClick={() => setConfig({...config, paper: PAPER_SIZES.letter})} className={`p-1.5 rounded hover:bg-white/80 transition-all ${config.paper.id === 'letter' ? 'text-charcoal ring-1 ring-charcoal/10 bg-white' : 'text-charcoal/40'}`} title="US Letter">
+                <button onClick={() => setConfig({...config, paper: PAPER_SIZES.letter})} aria-label="Set paper size to US Letter" className={`p-1.5 rounded hover:bg-white/80 transition-all focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2 ${config.paper.id === 'letter' ? 'text-charcoal ring-1 ring-charcoal/10 bg-white' : 'text-charcoal/40'}`} title="US Letter">
                    <div className="w-4 h-5 border border-current rounded-sm" />
                 </button>
-                <button onClick={() => setConfig({...config, paper: PAPER_SIZES.a4})} className={`p-1.5 rounded hover:bg-white/80 transition-all ${config.paper.id === 'a4' ? 'text-charcoal ring-1 ring-charcoal/10 bg-white' : 'text-charcoal/40'}`} title="A4">
+                <button onClick={() => setConfig({...config, paper: PAPER_SIZES.a4})} aria-label="Set paper size to A4" className={`p-1.5 rounded hover:bg-white/80 transition-all focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2 ${config.paper.id === 'a4' ? 'text-charcoal ring-1 ring-charcoal/10 bg-white' : 'text-charcoal/40'}`} title="A4">
                    <div className="w-3.5 h-5 border border-current rounded-sm" />
                 </button>
              </div>
