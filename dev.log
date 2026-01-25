@@ -1,0 +1,14 @@
+
+> nametrackpro@0.1.0 dev /app
+> next dev
+
+  ▲ Next.js 14.2.35
+  - Local:        http://localhost:3000
+
+ ✓ Starting...
+ ✓ Ready in 1894ms
+ ○ Compiling / ...
+ ✓ Compiled / in 9.4s (970 modules)
+ GET / 200 in 9933ms
+ GET / 200 in 139ms
+ GET / 200 in 61ms
