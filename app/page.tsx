@@ -135,8 +135,9 @@ export default function Page() {
                 <section>
                    {userMode === 'SINGLE' ? (
                       <div className="space-y-2">
-                         <label className="text-xs font-bold text-charcoal/50 uppercase tracking-wider">Student Name</label>
+                         <label htmlFor="student-name" className="text-xs font-bold text-charcoal/50 uppercase tracking-wider">Student Name</label>
                          <input 
+                            id="student-name"
                             value={text} 
                             onChange={(e) => setText(e.target.value)} 
                             className="w-full text-lg px-3 py-2 bg-white border border-charcoal/20 rounded-lg focus:outline-none focus:border-emerald focus:ring-1 focus:ring-emerald/20 transition-all"
@@ -146,10 +147,11 @@ export default function Page() {
                    ) : (
                       <div className="space-y-2">
                          <div className="flex items-center justify-between">
-                            <label className="text-xs font-bold text-charcoal/50 uppercase tracking-wider">Student List</label>
+                            <label htmlFor="student-list" className="text-xs font-bold text-charcoal/50 uppercase tracking-wider">Student List</label>
                             <span className="text-xs text-charcoal/40">{nameList.split('\n').filter(Boolean).length} students</span>
                          </div>
                          <textarea 
+                            id="student-list"
                             value={nameList} 
                             onChange={(e) => setNameList(e.target.value)} 
                             rows={6} 
@@ -266,9 +268,9 @@ export default function Page() {
                              <span className="text-xs font-medium">{config.wordSpacingPt}pt</span>
                           </div>
                           <div className="flex items-center gap-2">
-                              <button className="p-1 rounded border hover:bg-gray-50" onClick={() => setConfig({ ...config, wordSpacingPt: Math.max(WORD_SPACING_PT_SPEC[config.grade].min, config.wordSpacingPt - WORD_SPACING_PT_SPEC[config.grade].step) })}><Minus size={14}/></button>
+                              <button aria-label="Decrease word spacing" className="p-1 rounded border hover:bg-gray-50" onClick={() => setConfig({ ...config, wordSpacingPt: Math.max(WORD_SPACING_PT_SPEC[config.grade].min, config.wordSpacingPt - WORD_SPACING_PT_SPEC[config.grade].step) })}><Minus size={14}/></button>
                               <div className="flex-1 text-center text-xs text-charcoal/40">Adjust gap</div>
-                              <button className="p-1 rounded border hover:bg-gray-50" onClick={() => setConfig({ ...config, wordSpacingPt: Math.min(WORD_SPACING_PT_SPEC[config.grade].max, config.wordSpacingPt + WORD_SPACING_PT_SPEC[config.grade].step) })}><Plus size={14}/></button>
+                              <button aria-label="Increase word spacing" className="p-1 rounded border hover:bg-gray-50" onClick={() => setConfig({ ...config, wordSpacingPt: Math.min(WORD_SPACING_PT_SPEC[config.grade].max, config.wordSpacingPt + WORD_SPACING_PT_SPEC[config.grade].step) })}><Plus size={14}/></button>
                           </div>
                       </div>
 
@@ -513,10 +515,10 @@ export default function Page() {
          <div className="hidden md:flex items-center justify-between px-6 py-3 bg-white/50 backdrop-blur border-b border-charcoal/5 absolute top-0 left-0 right-0 z-10">
              <div className="text-xs text-charcoal/50 font-medium">Preview Mode • {config.paper.id === 'letter' ? 'US Letter' : 'A4'}</div>
              <div className="flex items-center gap-2">
-                <button onClick={() => setConfig({...config, paper: PAPER_SIZES.letter})} className={`p-1.5 rounded hover:bg-white/80 transition-all ${config.paper.id === 'letter' ? 'text-charcoal ring-1 ring-charcoal/10 bg-white' : 'text-charcoal/40'}`} title="US Letter">
+                <button aria-label="Switch to US Letter" onClick={() => setConfig({...config, paper: PAPER_SIZES.letter})} className={`p-1.5 rounded hover:bg-white/80 transition-all ${config.paper.id === 'letter' ? 'text-charcoal ring-1 ring-charcoal/10 bg-white' : 'text-charcoal/40'}`} title="US Letter">
                    <div className="w-4 h-5 border border-current rounded-sm" />
                 </button>
-                <button onClick={() => setConfig({...config, paper: PAPER_SIZES.a4})} className={`p-1.5 rounded hover:bg-white/80 transition-all ${config.paper.id === 'a4' ? 'text-charcoal ring-1 ring-charcoal/10 bg-white' : 'text-charcoal/40'}`} title="A4">
+                <button aria-label="Switch to A4" onClick={() => setConfig({...config, paper: PAPER_SIZES.a4})} className={`p-1.5 rounded hover:bg-white/80 transition-all ${config.paper.id === 'a4' ? 'text-charcoal ring-1 ring-charcoal/10 bg-white' : 'text-charcoal/40'}`} title="A4">
                    <div className="w-3.5 h-5 border border-current rounded-sm" />
                 </button>
              </div>
