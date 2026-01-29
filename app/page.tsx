@@ -135,8 +135,9 @@ export default function Page() {
                 <section>
                    {userMode === 'SINGLE' ? (
                       <div className="space-y-2">
-                         <label className="text-xs font-bold text-charcoal/50 uppercase tracking-wider">Student Name</label>
+                         <label htmlFor="student-name" className="text-xs font-bold text-charcoal/50 uppercase tracking-wider">Student Name</label>
                          <input 
+                            id="student-name"
                             value={text} 
                             onChange={(e) => setText(e.target.value)} 
                             className="w-full text-lg px-3 py-2 bg-white border border-charcoal/20 rounded-lg focus:outline-none focus:border-emerald focus:ring-1 focus:ring-emerald/20 transition-all"
@@ -146,10 +147,11 @@ export default function Page() {
                    ) : (
                       <div className="space-y-2">
                          <div className="flex items-center justify-between">
-                            <label className="text-xs font-bold text-charcoal/50 uppercase tracking-wider">Student List</label>
+                            <label htmlFor="student-list" className="text-xs font-bold text-charcoal/50 uppercase tracking-wider">Student List</label>
                             <span className="text-xs text-charcoal/40">{nameList.split('\n').filter(Boolean).length} students</span>
                          </div>
                          <textarea 
+                            id="student-list"
                             value={nameList} 
                             onChange={(e) => setNameList(e.target.value)} 
                             rows={6} 
@@ -276,8 +278,12 @@ export default function Page() {
                       <div className="flex items-center justify-between">
                          <span className="text-sm text-charcoal/80">Show Grid Lines</span>
                          <button 
+                            type="button"
+                            role="switch"
+                            aria-checked={config.lineStyle === 'standard'}
+                            aria-label="Show Grid Lines"
                             onClick={() => setConfig({ ...config, lineStyle: config.lineStyle === 'standard' ? 'clean' : 'standard' })}
-                            className={`w-10 h-6 rounded-full relative transition-colors ${config.lineStyle === 'standard' ? 'bg-emerald' : 'bg-gray-300'}`}
+                            className={`w-10 h-6 rounded-full relative transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2 ${config.lineStyle === 'standard' ? 'bg-emerald' : 'bg-gray-300'}`}
                          >
                             <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-transform ${config.lineStyle === 'standard' ? 'translate-x-4' : 'translate-x-0'}`} />
                          </button>
@@ -305,8 +311,12 @@ export default function Page() {
                       <div className="flex items-center justify-between">
                          <span className="text-sm text-charcoal/80">Show Watermark</span>
                          <button 
+                            type="button"
+                            role="switch"
+                            aria-checked={config.showWatermark}
+                            aria-label="Show Watermark"
                             onClick={() => setConfig({ ...config, showWatermark: !config.showWatermark })}
-                            className={`w-10 h-6 rounded-full relative transition-colors ${config.showWatermark ? 'bg-emerald' : 'bg-gray-300'}`}
+                            className={`w-10 h-6 rounded-full relative transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2 ${config.showWatermark ? 'bg-emerald' : 'bg-gray-300'}`}
                          >
                             <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-transform ${config.showWatermark ? 'translate-x-4' : 'translate-x-0'}`} />
                          </button>
@@ -420,8 +430,12 @@ export default function Page() {
                       <div className="mt-4 flex items-center justify-between">
                         <span className="text-sm text-charcoal/80">Header Info (Name / Date / Score)</span>
                         <button
+                          type="button"
+                          role="switch"
+                          aria-checked={config.showHeaderInfo}
+                          aria-label="Show Header Info"
                           onClick={() => setConfig({ ...config, showHeaderInfo: !config.showHeaderInfo })}
-                          className={`w-10 h-6 rounded-full relative transition-colors ${config.showHeaderInfo ? 'bg-emerald' : 'bg-gray-300'}`}
+                          className={`w-10 h-6 rounded-full relative transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2 ${config.showHeaderInfo ? 'bg-emerald' : 'bg-gray-300'}`}
                         >
                           <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-transform ${config.showHeaderInfo ? 'translate-x-4' : 'translate-x-0'}`} />
                         </button>
