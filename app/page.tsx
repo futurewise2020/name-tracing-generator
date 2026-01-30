@@ -276,6 +276,10 @@ export default function Page() {
                       <div className="flex items-center justify-between">
                          <span className="text-sm text-charcoal/80">Show Grid Lines</span>
                          <button 
+                            type="button"
+                            role="switch"
+                            aria-checked={config.lineStyle === 'standard'}
+                            aria-label="Toggle grid lines"
                             onClick={() => setConfig({ ...config, lineStyle: config.lineStyle === 'standard' ? 'clean' : 'standard' })}
                             className={`w-10 h-6 rounded-full relative transition-colors ${config.lineStyle === 'standard' ? 'bg-emerald' : 'bg-gray-300'}`}
                          >
@@ -305,6 +309,10 @@ export default function Page() {
                       <div className="flex items-center justify-between">
                          <span className="text-sm text-charcoal/80">Show Watermark</span>
                          <button 
+                            type="button"
+                            role="switch"
+                            aria-checked={config.showWatermark}
+                            aria-label="Toggle watermark"
                             onClick={() => setConfig({ ...config, showWatermark: !config.showWatermark })}
                             className={`w-10 h-6 rounded-full relative transition-colors ${config.showWatermark ? 'bg-emerald' : 'bg-gray-300'}`}
                          >
@@ -420,6 +428,10 @@ export default function Page() {
                       <div className="mt-4 flex items-center justify-between">
                         <span className="text-sm text-charcoal/80">Header Info (Name / Date / Score)</span>
                         <button
+                          type="button"
+                          role="switch"
+                          aria-checked={config.showHeaderInfo}
+                          aria-label="Toggle header info"
                           onClick={() => setConfig({ ...config, showHeaderInfo: !config.showHeaderInfo })}
                           className={`w-10 h-6 rounded-full relative transition-colors ${config.showHeaderInfo ? 'bg-emerald' : 'bg-gray-300'}`}
                         >
