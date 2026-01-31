@@ -135,8 +135,9 @@ export default function Page() {
                 <section>
                    {userMode === 'SINGLE' ? (
                       <div className="space-y-2">
-                         <label className="text-xs font-bold text-charcoal/50 uppercase tracking-wider">Student Name</label>
+                         <label htmlFor="student-name" className="text-xs font-bold text-charcoal/50 uppercase tracking-wider">Student Name</label>
                          <input 
+                            id="student-name"
                             value={text} 
                             onChange={(e) => setText(e.target.value)} 
                             className="w-full text-lg px-3 py-2 bg-white border border-charcoal/20 rounded-lg focus:outline-none focus:border-emerald focus:ring-1 focus:ring-emerald/20 transition-all"
@@ -146,10 +147,11 @@ export default function Page() {
                    ) : (
                       <div className="space-y-2">
                          <div className="flex items-center justify-between">
-                            <label className="text-xs font-bold text-charcoal/50 uppercase tracking-wider">Student List</label>
+                            <label htmlFor="student-list" className="text-xs font-bold text-charcoal/50 uppercase tracking-wider">Student List</label>
                             <span className="text-xs text-charcoal/40">{nameList.split('\n').filter(Boolean).length} students</span>
                          </div>
                          <textarea 
+                            id="student-list"
                             value={nameList} 
                             onChange={(e) => setNameList(e.target.value)} 
                             rows={6} 
@@ -248,10 +250,11 @@ export default function Page() {
                       {/* Density Slider */}
                       <div className="space-y-2">
                           <div className="flex items-center justify-between">
-                             <span className="text-xs text-charcoal/60">Trace Repetitions</span>
+                             <label htmlFor="trace-repetitions" className="text-xs text-charcoal/60">Trace Repetitions</label>
                              <span className="text-xs font-medium">{config.density}x</span>
                           </div>
                           <input 
+                             id="trace-repetitions"
                              type="range" min="1" max="10" step="1"
                              value={config.density}
                              onChange={(e) => setConfig({ ...config, density: parseInt(e.target.value) })}
@@ -266,9 +269,9 @@ export default function Page() {
                              <span className="text-xs font-medium">{config.wordSpacingPt}pt</span>
                           </div>
                           <div className="flex items-center gap-2">
-                              <button className="p-1 rounded border hover:bg-gray-50" onClick={() => setConfig({ ...config, wordSpacingPt: Math.max(WORD_SPACING_PT_SPEC[config.grade].min, config.wordSpacingPt - WORD_SPACING_PT_SPEC[config.grade].step) })}><Minus size={14}/></button>
+                              <button aria-label="Decrease word spacing" className="p-1 rounded border hover:bg-gray-50" onClick={() => setConfig({ ...config, wordSpacingPt: Math.max(WORD_SPACING_PT_SPEC[config.grade].min, config.wordSpacingPt - WORD_SPACING_PT_SPEC[config.grade].step) })}><Minus size={14}/></button>
                               <div className="flex-1 text-center text-xs text-charcoal/40">Adjust gap</div>
-                              <button className="p-1 rounded border hover:bg-gray-50" onClick={() => setConfig({ ...config, wordSpacingPt: Math.min(WORD_SPACING_PT_SPEC[config.grade].max, config.wordSpacingPt + WORD_SPACING_PT_SPEC[config.grade].step) })}><Plus size={14}/></button>
+                              <button aria-label="Increase word spacing" className="p-1 rounded border hover:bg-gray-50" onClick={() => setConfig({ ...config, wordSpacingPt: Math.min(WORD_SPACING_PT_SPEC[config.grade].max, config.wordSpacingPt + WORD_SPACING_PT_SPEC[config.grade].step) })}><Plus size={14}/></button>
                           </div>
                       </div>
 
@@ -315,10 +318,11 @@ export default function Page() {
                       {/* Header Title Input */}
                       <div className="space-y-1.5">
                          <div className="flex items-center justify-between">
-                            <span className="text-xs text-charcoal/60">School / Worksheet Title</span>
+                            <label htmlFor="worksheet-title" className="text-xs text-charcoal/60">School / Worksheet Title</label>
                             {tier === 'FREE' && <Lock size={12} className="text-amber-500" />}
                          </div>
                          <input 
+                            id="worksheet-title"
                             disabled={!ALL_FREE && tier === 'FREE'}
                             value={config.title}
                             onChange={(e) => setConfig({ ...config, title: e.target.value })}
@@ -327,8 +331,9 @@ export default function Page() {
                          />
                          <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
                            <div className="space-y-1">
-                             <div className="text-xs text-charcoal/60">Title Color</div>
+                             <label htmlFor="title-color" className="text-xs text-charcoal/60">Title Color</label>
                              <input
+                               id="title-color"
                                type="color"
                                disabled={!ALL_FREE && tier === 'FREE'}
                                value={config.headerTitleColor}
@@ -338,10 +343,11 @@ export default function Page() {
                            </div>
                            <div className="space-y-1">
                              <div className="flex items-center justify-between text-xs text-charcoal/60">
-                               <span>Title Size</span>
+                               <label htmlFor="title-size">Title Size</label>
                                <span className="text-charcoal/70">{Math.round(config.headerTitleScale * 100)}%</span>
                              </div>
                              <input
+                               id="title-size"
                                type="range"
                                disabled={tier === 'FREE'}
                                min={18}
